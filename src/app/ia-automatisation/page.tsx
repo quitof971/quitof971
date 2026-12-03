@@ -11,7 +11,7 @@ import { aiAgents } from "@/content/services";
 import { aiPacks, aiDisclaimers } from "@/content/offers";
 import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/jsonld";
 
-const title = "Agents IA et automatisation";
+const title = "IA et automatisation";
 const description =
   "Agents IA téléphonique, commercial, marketing, SEO, comptable, juridique et recrutement pour automatiser les tâches répétitives de votre entreprise.";
 
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function IAAutomatisationPage() {
   const breadcrumb = [
     { label: "Accueil", href: "/" },
-    { label: "IA & automatisation" },
+    { label: "IA et automatisation" },
   ];
 
   return (
@@ -46,7 +46,7 @@ export default function IAAutomatisationPage() {
       />
 
       <PageHero
-        eyebrow="Pôle 03 — IA & automatisation"
+        eyebrow="Solutions complémentaires — IA et automatisation"
         title="Automatiser les tâches répétitives sans compliquer votre entreprise."
         text="Les agents IA complètent le marketing et le suivi commercial. Ils ne remplacent ni vos équipes ni les professionnels réglementés."
         breadcrumb={breadcrumb}

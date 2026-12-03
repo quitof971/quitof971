@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { AIPack } from "@/content/offers";
+import { contactHref } from "@/lib/contact";
 import { Button } from "./Button";
 import { TiltCard } from "./TiltCard";
 
@@ -37,8 +38,8 @@ export function AIPackCard({ pack }: { pack: AIPack }) {
 
       <p className="flex-1 text-sm leading-relaxed text-white/70">{pack.promise}</p>
 
-      <Button href={`/contact?offre=${encodeURIComponent(pack.name)}`} className="w-full">
-        Demander un diagnostic IA
+      <Button href={contactHref("CRM et automatisation", pack.name)} className="w-full">
+        Demander un devis
       </Button>
     </TiltCard>
   );

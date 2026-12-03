@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Mail, Phone, Clock, MapPin } from "lucide-react";
-import { site } from "@/content/site";
+import { site, type NavLink } from "@/content/site";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
 
 export function Footer({ logoOnDark }: { logoOnDark?: string | null }) {
   const year = new Date().getFullYear();
-  const footerNavLinks = site.nav.flatMap((item) => ("links" in item ? item.links : [item]));
+  const footerNavLinks = site.nav.filter((item): item is NavLink => "href" in item);
 
   return (
     <footer className="border-t border-white/10 bg-black text-white">
@@ -14,8 +14,8 @@ export function Footer({ logoOnDark }: { logoOnDark?: string | null }) {
         <div className="flex flex-col gap-4 sm:col-span-2 lg:col-span-1">
           <Logo tone="light" imgSrc={logoOnDark} />
           <p className="text-sm leading-relaxed text-white/60">
-            Marketing digital, acquisition, suivi commercial et automatisation pour les TPE et
-            PME. {site.contact.area}.
+            Conseil en stratégie marketing, diagnostic marketing et création de sites internet
+            pour les TPE et PME. {site.contact.area}.
           </p>
         </div>
 

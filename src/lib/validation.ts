@@ -1,29 +1,27 @@
 import { z } from "zod";
 
 export const serviceOptions = [
-  "Offre Pilote",
-  "Offre Standard",
-  "Offre Premium",
-  "Croissance locale",
-  "Site internet",
-  "Suivi des leads",
-  "Optimisation conversion",
-  "IA et automatisation",
-  "Autre demande",
+  "Diagnostic marketing Express",
+  "Diagnostic marketing Stratégique",
+  "Diagnostic marketing Premium",
+  "Diagnostic Web Express",
+  "Diagnostic Web Complet",
+  "Diagnostic Web Premium",
+  "Création de site internet",
+  "Refonte de site internet",
+  "Google Ads",
+  "SEO",
+  "CRM et automatisation",
+  "Accompagnement marketing",
+  "Je ne sais pas encore",
 ] as const;
 
-export const budgetOptions = [
-  "Moins de 800 €",
-  "800 € à 1 500 €",
-  "1 500 € à 3 000 €",
-  "Plus de 3 000 €",
-  "Budget à définir",
-] as const;
+export type ServiceOption = (typeof serviceOptions)[number];
 
 export const contactFormSchema = z.object({
-  firstName: z.string().trim().min(1, "Le prénom est obligatoire.").max(80),
-  lastName: z.string().trim().min(1, "Le nom est obligatoire.").max(80),
+  fullName: z.string().trim().min(1, "Le nom et le prénom sont obligatoires.").max(120),
   company: z.string().trim().min(1, "Le nom de l'entreprise est obligatoire.").max(120),
+  sector: z.string().trim().min(1, "Le secteur d'activité est obligatoire.").max(120),
   phone: z
     .string()
     .trim()
@@ -31,11 +29,11 @@ export const contactFormSchema = z.object({
     .max(20)
     .regex(/^[0-9+().\s-]+$/, "Le numéro de téléphone contient des caractères invalides."),
   email: z.string().trim().min(1, "L'e-mail est obligatoire.").email("L'adresse e-mail est invalide."),
-  trade: z.string().trim().min(1, "Le métier est obligatoire.").max(80),
-  area: z.string().trim().min(1, "La zone d'intervention est obligatoire.").max(120),
+  currentSite: z.string().trim().max(200).optional().or(z.literal("")),
   service: z.enum(serviceOptions, { message: "Merci de sélectionner un service." }),
-  budget: z.enum(budgetOptions, { message: "Merci de sélectionner un budget." }),
-  goal: z.string().trim().min(1, "L'objectif principal est obligatoire.").max(160),
+  goals: z.string().trim().min(1, "Les objectifs de l'entreprise sont obligatoires.").max(1000),
+  problems: z.string().trim().min(1, "Les problématiques rencontrées sont obligatoires.").max(1000),
+  budget: z.string().trim().max(120).optional().or(z.literal("")),
   message: z.string().trim().max(2000).optional().or(z.literal("")),
   consent: z.literal(true, {
     message: "Merci d'accepter la politique de confidentialité pour continuer.",

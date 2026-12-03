@@ -10,7 +10,7 @@ import { breadcrumbJsonLd } from "@/lib/jsonld";
 
 const title = "À propos";
 const description =
-  "Cyberattract est une structure spécialisée dans l'acquisition digitale, le suivi commercial et l'automatisation pour les TPE et PME.";
+  "Cyberattract est une agence de conseil en stratégie marketing et de création de sites internet pour les TPE et PME, quel que soit leur secteur d'activité.";
 
 export const metadata: Metadata = {
   title,
@@ -22,10 +22,10 @@ export const metadata: Metadata = {
 const values = [
   { icon: Crosshair, title: "Clarté", text: "Des offres et des tarifs présentés sans jargon, pour être compris rapidement." },
   { icon: Compass, title: "Stratégie sur-mesure", text: "Une approche adaptée au secteur, au marché, au panier moyen et à la zone commerciale de chaque entreprise." },
-  { icon: Gauge, title: "Mesure", text: "Des campagnes suivies à partir de données concrètes, pas de promesses en l'air." },
-  { icon: ListChecks, title: "Suivi", text: "Des prospects organisés pour éviter les demandes oubliées." },
+  { icon: Gauge, title: "Mesure", text: "Des actions suivies à partir d'indicateurs concrets, sans promesses en l'air." },
+  { icon: ListChecks, title: "Diagnostic", text: "Comprendre la situation de l'entreprise avant de proposer la moindre solution." },
   { icon: Timer, title: "Réactivité", text: "Des ajustements réguliers plutôt qu'un pilotage automatique figé." },
-  { icon: RefreshCw, title: "Amélioration continue", text: "Des campagnes et des pages retravaillées à mesure que les données arrivent." },
+  { icon: RefreshCw, title: "Amélioration continue", text: "Des actions ajustées à mesure que les résultats sont mesurés." },
 ];
 
 export default function AProposPage() {
@@ -44,7 +44,7 @@ export default function AProposPage() {
 
       <PageHero
         eyebrow="À propos"
-        title="Une structure spécialisée dans l'acquisition digitale, la conversion et l'automatisation."
+        title="Une agence de conseil en stratégie marketing et de création de sites internet."
         breadcrumb={breadcrumb}
       />
 
@@ -52,10 +52,12 @@ export default function AProposPage() {
         <Container>
           <Reveal>
             <p className="max-w-3xl text-lg leading-relaxed text-black/85 sm:text-xl">
-              Cyberattract est une structure spécialisée dans l&apos;acquisition digitale, le
-              suivi commercial et l&apos;automatisation pour les TPE, PME et entreprises de
-              services. Son objectif est de rendre les campagnes plus lisibles, les demandes plus
-              faciles à suivre et les actions commerciales plus structurées.
+              Cyberattract est une agence spécialisée dans le conseil en stratégie marketing, le
+              diagnostic marketing, le développement des entreprises et la création de sites
+              internet. Nous accompagnons les TPE, PME et entreprises de services, quel que soit
+              leur secteur d&apos;activité, en identifiant leurs problématiques, leurs forces, leurs
+              faiblesses et leurs opportunités de développement, puis en proposant les solutions
+              les plus pertinentes.
             </p>
           </Reveal>
         </Container>

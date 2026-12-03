@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import Link from "next/link";
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Info } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -9,23 +9,28 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Accordion } from "@/components/ui/Accordion";
 import { ComparisonTable } from "@/components/ui/ComparisonTable";
+import { OfferCardsGrid } from "@/components/ui/OfferCardsGrid";
 import { PricingSection } from "@/components/home/PricingSection";
 import { LocalGrowthSection } from "@/components/home/LocalGrowthSection";
 import { ConversionSection } from "@/components/home/ConversionSection";
+import { CustomSupportSection } from "@/components/home/CustomSupportSection";
 import { FinalCTA } from "@/components/home/FinalCTA";
 import {
   aiPacks,
   comparisonRows,
+  complementaryOffers,
   offerGuides,
   offersFaqItems,
   pricingBudgetNotice,
   pricingFeesNotice,
 } from "@/content/offers";
+import { marketingDiagnostics, webDiagnostics } from "@/content/diagnostics";
+import { websiteOffers, websiteQuoteNote } from "@/content/websites";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
 
-const title = "Offres marketing digital et acquisition";
+const title = "Offres : diagnostic marketing et sites internet";
 const description =
-  "Tarifs des offres Pilote, Standard et Offre Premium, des options de suivi & conversion et des packs IA pour les TPE et PME.";
+  "Toutes les offres Cyberattract et leurs tarifs : diagnostic marketing, diagnostic de site internet, création de sites internet, solutions digitales.";
 
 export const metadata: Metadata = {
   title,
@@ -33,6 +38,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/offres" },
   openGraph: { title, description, url: "/offres" },
 };
+
+const categories = [
+  { id: "diagnostic-marketing-offres", label: "Diagnostic et stratégie marketing" },
+  { id: "diagnostic-web-offres", label: "Diagnostic de site internet" },
+  { id: "creation-sites-offres", label: "Création de sites internet" },
+  { id: "solutions-marketing-offres", label: "Solutions marketing et digitales" },
+];
+
+// Existing acquisition offers: same data as before, now rendered with the generic table.
+const acquisitionColumns = ["Offre Pilote", "Offre Standard", "Offre Premium"];
+const acquisitionRows = comparisonRows.map((row) => ({
+  feature: row.feature,
+  values: [row.pilote, row.standard, row.premium],
+}));
 
 export default function OffresPage() {
   const breadcrumb = [
@@ -51,11 +70,117 @@ export default function OffresPage() {
       />
 
       <PageHero
-        eyebrow="Offres"
-        title="Des offres claires, adaptées à votre activité."
-        text="Acquisition de prospects, suivi commercial et automatisation : chaque offre précise son contenu et son tarif."
+        eyebrow="Nos offres"
+        title="Toutes nos offres, clairement présentées."
+        text="Diagnostic marketing, diagnostic de site internet, création de sites internet et solutions digitales : chaque offre précise son contenu et son tarif."
         breadcrumb={breadcrumb}
       />
+
+      <nav aria-label="Catégories d'offres" className="bg-white pt-10">
+        <Container>
+          <ul className="flex flex-wrap gap-2.5">
+            {categories.map((category, index) => (
+              <li key={category.id}>
+                <a
+                  href={`#${category.id}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-black/80 transition-colors hover:border-orange hover:text-orange"
+                >
+                  <span className="font-heading text-xs font-semibold text-orange">{index + 1}</span>
+                  {category.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
+
+      <section id="diagnostic-marketing-offres" className="scroll-mt-24 bg-white py-20 sm:py-28">
+        <Container>
+          <SectionHeading
+            eyebrow="Catégorie 1"
+            title="Diagnostic et stratégie marketing"
+            text="Comprendre votre entreprise, votre marché et vos clients afin de construire une stratégie adaptée à vos objectifs."
+          />
+          <OfferCardsGrid offers={marketingDiagnostics} detailHref="/diagnostic-marketing#offres-diagnostic" />
+          <div className="mt-8">
+            <Button
+              href="/diagnostic-marketing#offres-diagnostic"
+              variant="secondary"
+              icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            >
+              Comparer les diagnostics marketing en détail
+            </Button>
+          </div>
+        </Container>
+      </section>
+
+      <CustomSupportSection compact background="bg-[#F0F2F5]" />
+
+      <section id="diagnostic-web-offres" className="scroll-mt-24 bg-white py-20 sm:py-28">
+        <Container>
+          <SectionHeading
+            eyebrow="Catégorie 2"
+            title="Diagnostic de site internet"
+            text="Analyser votre site pour identifier ses points forts, ses freins et vos priorités d'amélioration."
+          />
+          <OfferCardsGrid offers={webDiagnostics} detailHref="/diagnostic-site-internet#offres-diagnostic-web" />
+          <div className="mt-8">
+            <Button
+              href="/diagnostic-site-internet#offres-diagnostic-web"
+              variant="secondary"
+              icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            >
+              Comparer les diagnostics web en détail
+            </Button>
+          </div>
+        </Container>
+      </section>
+
+      <section id="creation-sites-offres" className="scroll-mt-24 bg-[#F0F2F5] py-20 sm:py-28">
+        <Container>
+          <SectionHeading
+            eyebrow="Catégorie 3"
+            title="Création de sites internet"
+            text="Des sites adaptés aux objectifs commerciaux et marketing de votre entreprise."
+          />
+          <OfferCardsGrid offers={websiteOffers} />
+          <p className="mt-8 flex max-w-3xl items-start gap-2.5 text-sm leading-relaxed text-steel">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+            <span>
+              {websiteQuoteNote}{" "}
+              <Link href="/sites-internet" className="font-medium text-black underline underline-offset-2 hover:text-orange">
+                Voir la page création de sites internet
+              </Link>
+              .
+            </span>
+          </p>
+        </Container>
+      </section>
+
+      <section id="solutions-marketing-offres" className="scroll-mt-24 bg-white pb-6 pt-20 sm:pb-8 sm:pt-28">
+        <Container>
+          <SectionHeading
+            eyebrow="Catégorie 4"
+            title="Solutions marketing et digitales"
+            text="Des solutions complémentaires, proposées indépendamment ou à la suite d'un diagnostic."
+          />
+
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {complementaryOffers.map((offer, index) => (
+              <Reveal key={offer.id} delay={index * 0.06}>
+                <div className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-white p-6 sm:p-7">
+                  <h3 className="font-heading text-lg font-semibold">{offer.name}</h3>
+                  <p className="font-heading text-xl font-semibold text-orange">{offer.price}</p>
+                  <p className="flex-1 text-sm leading-relaxed text-steel">{offer.text}</p>
+                  <Button href={offer.href} variant="secondary" className="w-full">
+                    {offer.cta}
+                  </Button>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
 
       <PricingSection />
 
@@ -76,7 +201,12 @@ export default function OffresPage() {
           <SectionHeading eyebrow="Comparatif" title="Comparez les offres." />
           <p className="mt-2 text-xs text-steel sm:hidden">Faites glisser le tableau vers la droite pour tout voir →</p>
           <div className="mt-8">
-            <ComparisonTable rows={comparisonRows} />
+            <ComparisonTable
+              columns={acquisitionColumns}
+              rows={acquisitionRows}
+              highlightIndex={1}
+              caption="Comparatif des offres d'acquisition"
+            />
           </div>
         </Container>
       </section>

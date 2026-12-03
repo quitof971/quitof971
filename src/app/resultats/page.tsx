@@ -10,7 +10,7 @@ import { resultsProofs, resultsCaption } from "@/content/services";
 import { resolvePublicAsset } from "@/lib/assets";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 
-const title = "Résultats Google Ads";
+const title = "Nos réalisations";
 const description =
   "Comment Cyberattract mesure les campagnes Google Ads : conversions, coûts, fréquence d'exposition, appels et formulaires.";
 
@@ -43,7 +43,7 @@ const measurementPoints = [
 export default function ResultatsPage() {
   const breadcrumb = [
     { label: "Accueil", href: "/" },
-    { label: "Résultats" },
+    { label: "Nos réalisations" },
   ];
 
   return (
@@ -55,7 +55,7 @@ export default function ResultatsPage() {
       />
 
       <PageHero
-        eyebrow="Résultats"
+        eyebrow="Nos réalisations"
         title="Mesurer avant de promettre."
         text="Les campagnes sont suivies à partir de données concrètes : conversions enregistrées, coûts, fréquence d'exposition, appels et formulaires."
         breadcrumb={breadcrumb}

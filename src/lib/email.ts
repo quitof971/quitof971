@@ -17,31 +17,31 @@ export async function sendContactEmail(data: ContactFormValues) {
   const resend = new Resend(apiKey);
 
   const rows: [string, string][] = [
-    ["Prénom", data.firstName],
-    ["Nom", data.lastName],
+    ["Nom et prénom", data.fullName],
     ["Entreprise", data.company],
+    ["Secteur d'activité", data.sector],
     ["Téléphone", data.phone],
     ["E-mail", data.email],
-    ["Métier", data.trade],
-    ["Zone d'intervention", data.area],
+    ["Site internet actuel", data.currentSite || "Non renseigné"],
     ["Service recherché", data.service],
-    ["Budget publicitaire mensuel", data.budget],
-    ["Objectif principal", data.goal],
+    ["Objectifs de l'entreprise", data.goals],
+    ["Problématiques rencontrées", data.problems],
+    ["Budget envisagé", data.budget || "Non renseigné"],
   ];
 
   const html = `
-    <h2>Nouvelle demande de diagnostic — Cyberattract</h2>
+    <h2>Nouvelle demande de contact — Cyberattract</h2>
     <table cellpadding="6" cellspacing="0" style="border-collapse:collapse">
       ${rows
         .map(
           ([label, value]) =>
             `<tr><td style="font-weight:600;border:1px solid #ddd">${label}</td><td style="border:1px solid #ddd">${escapeHtml(
               value
-            )}</td></tr>`
+            ).replace(/\n/g, "<br />")}</td></tr>`
         )
         .join("")}
     </table>
-    ${data.message ? `<h3>Message</h3><p>${escapeHtml(data.message).replace(/\n/g, "<br />")}</p>` : ""}
+    ${data.message ? `<h3>Message complémentaire</h3><p>${escapeHtml(data.message).replace(/\n/g, "<br />")}</p>` : ""}
   `;
 
   const { error } = await resend.emails.send({

@@ -2,44 +2,44 @@
 
 import { FormEvent, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { site } from "@/content/site";
-import {
-  contactFormSchema,
-  serviceOptions,
-  budgetOptions,
-  type ContactFormValues,
-} from "@/lib/validation";
+import { contactFormSchema, serviceOptions, type ContactFormValues } from "@/lib/validation";
 
 function readDefaultServiceFromUrl(): string | undefined {
   const offre = new URLSearchParams(window.location.search).get("offre");
   return offre && (serviceOptions as readonly string[]).includes(offre) ? offre : undefined;
 }
 
+function readFormuleFromUrl(): string | undefined {
+  const formule = new URLSearchParams(window.location.search).get("formule");
+  return formule ? formule.slice(0, 120) : undefined;
+}
+
 function subscribeToNothing() {
   return () => {};
 }
 
-function getServerDefaultService(): string | undefined {
+function getServerDefault(): string | undefined {
   return undefined;
 }
 
 type Status = "idle" | "submitting" | "success" | "error";
 
 function buildMailtoLink(data: ContactFormValues) {
-  const subject = `Demande de devis — ${data.company} (${data.trade})`;
+  const subject = `Demande de contact — ${data.company} (${data.service})`;
   const body = [
-    `Prénom : ${data.firstName}`,
-    `Nom : ${data.lastName}`,
+    `Nom et prénom : ${data.fullName}`,
     `Entreprise : ${data.company}`,
+    `Secteur d'activité : ${data.sector}`,
     `Téléphone : ${data.phone}`,
     `E-mail : ${data.email}`,
-    `Métier : ${data.trade}`,
-    `Zone d'intervention : ${data.area}`,
+    `Site internet actuel : ${data.currentSite || "Non renseigné"}`,
     `Service recherché : ${data.service}`,
-    `Budget publicitaire mensuel : ${data.budget}`,
-    `Objectif principal : ${data.goal}`,
-    data.message ? `Message : ${data.message}` : null,
+    `Objectifs de l'entreprise : ${data.goals}`,
+    `Problématiques rencontrées : ${data.problems}`,
+    `Budget envisagé : ${data.budget || "Non renseigné"}`,
+    data.message ? `Message complémentaire : ${data.message}` : null,
   ]
     .filter(Boolean)
     .join("\n");
@@ -49,15 +49,12 @@ function buildMailtoLink(data: ContactFormValues) {
 
 export function ContactForm() {
   // Static export prerenders this form with no access to the URL, so the
-  // service field's default option can only be resolved once hydrated on
-  // the client; useSyncExternalStore keeps that SSR/client mismatch safe.
-  // The select is then remounted via `key` once it's known, since React
-  // only applies `defaultValue` to an uncontrolled <select> at creation.
-  const defaultService = useSyncExternalStore(
-    subscribeToNothing,
-    readDefaultServiceFromUrl,
-    getServerDefaultService
-  );
+  // defaults taken from the query string can only be resolved once hydrated
+  // on the client; useSyncExternalStore keeps that SSR/client mismatch safe.
+  // The fields are then remounted via `key` once the defaults are known,
+  // since React only applies `defaultValue` to uncontrolled fields at creation.
+  const defaultService = useSyncExternalStore(subscribeToNothing, readDefaultServiceFromUrl, getServerDefault);
+  const formule = useSyncExternalStore(subscribeToNothing, readFormuleFromUrl, getServerDefault);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverMessage, setServerMessage] = useState<string | null>(null);
@@ -70,16 +67,16 @@ export function ContactForm() {
 
     const formData = new FormData(event.currentTarget);
     const raw = {
-      firstName: String(formData.get("firstName") || ""),
-      lastName: String(formData.get("lastName") || ""),
+      fullName: String(formData.get("fullName") || ""),
       company: String(formData.get("company") || ""),
+      sector: String(formData.get("sector") || ""),
       phone: String(formData.get("phone") || ""),
       email: String(formData.get("email") || ""),
-      trade: String(formData.get("trade") || ""),
-      area: String(formData.get("area") || ""),
+      currentSite: String(formData.get("currentSite") || ""),
       service: String(formData.get("service") || ""),
+      goals: String(formData.get("goals") || ""),
+      problems: String(formData.get("problems") || ""),
       budget: String(formData.get("budget") || ""),
-      goal: String(formData.get("goal") || ""),
       message: String(formData.get("message") || ""),
       consent: formData.get("consent") === "on",
       company_website: String(formData.get("company_website") || ""),
@@ -178,13 +175,25 @@ export function ContactForm() {
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="Prénom" name="firstName" autoComplete="given-name" error={errors.firstName} required />
-        <Field label="Nom" name="lastName" autoComplete="family-name" error={errors.lastName} required />
-        <Field label="Entreprise" name="company" autoComplete="organization" error={errors.company} required />
+        <Field label="Nom et prénom" name="fullName" autoComplete="name" error={errors.fullName} required />
+        <Field label="Nom de l'entreprise" name="company" autoComplete="organization" error={errors.company} required />
+        <Field
+          label="Secteur d'activité"
+          name="sector"
+          placeholder="Ex. services, commerce, artisanat"
+          error={errors.sector}
+          required
+        />
         <Field label="Téléphone" name="phone" type="tel" autoComplete="tel" error={errors.phone} required />
-        <Field label="E-mail" name="email" type="email" autoComplete="email" error={errors.email} required className="sm:col-span-2" />
-        <Field label="Métier" name="trade" placeholder="Ex. plombier, consultant, agence immobilière..." error={errors.trade} required />
-        <Field label="Zone d'intervention" name="area" placeholder="Ex. Occitanie, 30 km autour de..." error={errors.area} required />
+        <Field label="Adresse e-mail" name="email" type="email" autoComplete="email" error={errors.email} required />
+        <Field
+          label="Site internet actuel (facultatif)"
+          name="currentSite"
+          type="url"
+          autoComplete="url"
+          placeholder="https://"
+          error={errors.currentSite}
+        />
 
         <SelectField
           label="Service recherché"
@@ -193,36 +202,54 @@ export function ContactForm() {
           defaultValue={defaultService}
           error={errors.service}
           required
-        />
-        <SelectField
-          label="Budget publicitaire mensuel"
-          name="budget"
-          options={budgetOptions}
-          error={errors.budget}
-          required
+          className="sm:col-span-2"
         />
 
-        <Field
-          label="Objectif principal"
-          name="goal"
-          placeholder="Ex. plus de demandes, mieux suivre les prospects..."
-          error={errors.goal}
+        <TextAreaField
+          label="Objectifs de l'entreprise"
+          name="goals"
+          rows={3}
+          placeholder="Ex. développer mon activité, lancer une nouvelle offre, structurer mon marketing..."
+          error={errors.goals}
+          required
+          className="sm:col-span-2"
+        />
+        <TextAreaField
+          label="Problématiques rencontrées"
+          name="problems"
+          rows={3}
+          placeholder="Ex. manque de visibilité, site peu performant, difficulté à cibler mes clients..."
+          error={errors.problems}
           required
           className="sm:col-span-2"
         />
 
-        <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label htmlFor="message" className="text-sm font-medium text-black">
-            Message
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            rows={4}
-            className="rounded-xl border border-border bg-white px-4 py-3 text-sm outline-none focus-visible:border-orange"
-          />
-        </div>
+        <Field
+          label="Budget envisagé (facultatif)"
+          name="budget"
+          placeholder="Ex. 1 000 €"
+          error={errors.budget}
+          className="sm:col-span-2"
+        />
+
+        <TextAreaField
+          label="Message complémentaire"
+          name="message"
+          rows={4}
+          defaultValue={formule ? `Offre concernée : ${formule}` : undefined}
+          error={errors.message}
+          className="sm:col-span-2"
+        />
       </div>
+
+      <p className="flex items-start gap-2.5 rounded-xl border border-border bg-[#F7F8FA] p-4 text-sm leading-relaxed text-black/75">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+        <span>
+          Ce formulaire vous permet d&apos;échanger avec nous pour présenter votre projet et être orienté. Il ne
+          déclenche pas de diagnostic : le diagnostic marketing ou web est une prestation payante, réalisée selon
+          l&apos;offre choisie.
+        </span>
+      </p>
 
       <div className="flex items-start gap-3">
         <input
@@ -324,6 +351,7 @@ function SelectField({
   defaultValue,
   error,
   required,
+  className = "",
 }: {
   label: string;
   name: string;
@@ -331,9 +359,10 @@ function SelectField({
   defaultValue?: string;
   error?: string;
   required?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={`flex flex-col gap-1.5 ${className}`}>
       <label htmlFor={name} className="text-sm font-medium text-black">
         {label} {required ? <span className="text-orange">*</span> : null}
       </label>
@@ -357,6 +386,52 @@ function SelectField({
           </option>
         ))}
       </select>
+      {error ? (
+        <p id={`${name}-error`} role="alert" className="text-xs text-orange">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function TextAreaField({
+  label,
+  name,
+  rows = 3,
+  placeholder,
+  defaultValue,
+  error,
+  required,
+  className = "",
+}: {
+  label: string;
+  name: string;
+  rows?: number;
+  placeholder?: string;
+  defaultValue?: string;
+  error?: string;
+  required?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <label htmlFor={name} className="text-sm font-medium text-black">
+        {label} {required ? <span className="text-orange">*</span> : null}
+      </label>
+      <textarea
+        key={defaultValue ?? "empty"}
+        id={name}
+        name={name}
+        rows={rows}
+        placeholder={placeholder}
+        defaultValue={defaultValue}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
+        className={`rounded-xl border bg-white px-4 py-3 text-sm outline-none focus-visible:border-orange ${
+          error ? "border-orange" : "border-border"
+        }`}
+      />
       {error ? (
         <p id={`${name}-error`} role="alert" className="text-xs text-orange">
           {error}

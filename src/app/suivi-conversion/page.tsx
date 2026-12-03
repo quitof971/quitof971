@@ -58,7 +58,7 @@ export default function SuiviConversionPage() {
       />
 
       <PageHero
-        eyebrow="Pôle 02 — Suivi & conversion"
+        eyebrow="Solutions complémentaires — Suivi & conversion"
         title="Un prospect généré ne doit pas être oublié."
         text="Une campagne peut produire des contacts. Sans organisation, rappel et relance, une partie du budget peut être perdue."
         breadcrumb={breadcrumb}

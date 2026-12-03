@@ -5,8 +5,10 @@ export const dynamic = "force-static";
 
 const routes = [
   "",
-  "/acquisition",
+  "/diagnostic-marketing",
   "/sites-internet",
+  "/diagnostic-site-internet",
+  "/acquisition",
   "/suivi-conversion",
   "/ia-automatisation",
   "/offres",

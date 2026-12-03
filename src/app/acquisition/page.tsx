@@ -11,9 +11,9 @@ import { FinalCTA } from "@/components/home/FinalCTA";
 import { acquisitionFeatureDetails } from "@/content/services";
 import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/jsonld";
 
-const title = "Acquisition digitale et Google Ads";
+const title = "Solutions marketing et digitales";
 const description =
-  "Campagnes Google Ads Search, landing pages, tracking et CRM pour générer des prospects qualifiés et attirer de nouveaux clients.";
+  "Google Ads, landing pages, tracking et CRM : des solutions marketing et digitales proposées indépendamment ou à la suite d'un diagnostic marketing.";
 
 export const metadata: Metadata = {
   title,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function AcquisitionPage() {
   const breadcrumb = [
     { label: "Accueil", href: "/" },
-    { label: "Acquisition" },
+    { label: "Solutions marketing et digitales" },
   ];
 
   return (
@@ -37,7 +37,7 @@ export default function AcquisitionPage() {
           __html: JSON.stringify([
             breadcrumbJsonLd(breadcrumb),
             serviceJsonLd({
-              name: "Acquisition digitale",
+              name: "Solutions marketing et digitales",
               description,
               url: "/acquisition",
             }),
@@ -46,9 +46,9 @@ export default function AcquisitionPage() {
       />
 
       <PageHero
-        eyebrow="Pôle 01 — Acquisition digitale"
-        title="Générer des prospects avec une stratégie adaptée à votre activité."
-        text="Campagnes Google Ads, landing pages, tracking et CRM : un système construit autour de vos services les plus rentables, de votre marché et de votre zone commerciale."
+        eyebrow="Solutions marketing et digitales"
+        title="Des solutions digitales pour atteindre vos objectifs de développement."
+        text="Google Ads, landing pages, tracking et CRM : des solutions complémentaires, proposées indépendamment ou à la suite d'un diagnostic marketing, selon les besoins de votre entreprise."
         breadcrumb={breadcrumb}
       />
 

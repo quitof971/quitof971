@@ -15,16 +15,16 @@ export function FinalCTA() {
           className="max-w-3xl font-heading font-semibold leading-[1.05] tracking-tight"
           style={{ fontSize: "clamp(2rem, 1.5rem + 2.4vw, 3.6rem)" }}
         >
-          Vos futurs clients cherchent déjà vos services.
+          Parlons de vos objectifs de développement.
         </h2>
         <p className="max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-          Mettons en place un système pour qu&apos;ils vous trouvent, vous contactent et soient
-          correctement suivis.
+          Décrivez-nous votre projet : nous vous orientons vers la solution la plus adaptée à votre
+          situation.
         </p>
 
         <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
           <Button href="/contact" size="lg">
-            Demander un diagnostic
+            Parlons de votre projet
           </Button>
           <Button href={site.contact.phoneHref} variant="ghost" size="lg" className="text-white">
             <Phone className="h-4 w-4" aria-hidden="true" />

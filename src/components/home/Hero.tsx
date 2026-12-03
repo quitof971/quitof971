@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Phone, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { site } from "@/content/site";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -23,7 +23,7 @@ export function Hero() {
             transition={{ duration: 0.6 }}
             className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-orange-light"
           >
-            Marketing digital, acquisition & automatisation
+            Conseil • Stratégie marketing • Développement
           </motion.span>
 
           <motion.h1
@@ -33,8 +33,8 @@ export function Hero() {
             className="font-heading font-semibold leading-[1.02] tracking-tight"
             style={{ fontSize: "clamp(2.4rem, 1.7rem + 3.2vw, 4.6rem)" }}
           >
-            Transformez votre visibilité en{" "}
-            <span className="text-orange">clients.</span>
+            Transformez vos objectifs en{" "}
+            <span className="text-orange">stratégie de croissance.</span>
           </motion.h1>
 
           <motion.p
@@ -43,9 +43,9 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="max-w-xl text-base leading-relaxed text-white/70 sm:text-lg"
           >
-            Google Ads, landing pages, tracking, CRM, relances, référencement local et
-            automatisation : nous mettons en place un système complet pour attirer de nouveaux
-            prospects, mieux les convertir et assurer leur suivi.
+            Nous analysons votre entreprise, identifions vos opportunités de développement et
+            élaborons des stratégies marketing personnalisées pour vous aider à atteindre vos
+            objectifs.
           </motion.p>
 
           <motion.div
@@ -56,11 +56,10 @@ export function Hero() {
           >
             <div className="flex flex-wrap gap-4">
               <Button href="/offres" size="lg" icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
-                Découvrir les offres
+                Découvrir nos offres
               </Button>
-              <Button href={site.contact.phoneHref} variant="ghost" size="lg" className="text-white">
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                Appeler le {site.contact.phoneDisplay}
+              <Button href="/contact" variant="ghost" size="lg" className="text-white">
+                Parlons de votre projet
               </Button>
             </div>
             <p className="text-sm text-white/50">
@@ -77,9 +76,9 @@ export function Hero() {
         >
           <HeroGraphic />
 
-          <FloatingChip label="Google Ads" className="left-[2%] top-[8%]" delay={0} />
-          <FloatingChip label="CRM & relances" className="right-[0%] top-[42%]" delay={0.8} />
-          <FloatingChip label="Tracking appels" className="bottom-[6%] left-[10%]" delay={1.5} />
+          <FloatingChip label="Diagnostic marketing" className="left-[2%] top-[8%]" delay={0} />
+          <FloatingChip label="Stratégie" className="right-[0%] top-[42%]" delay={0.8} />
+          <FloatingChip label="Site internet" className="bottom-[6%] left-[10%]" delay={1.5} />
         </motion.div>
       </Container>
     </section>

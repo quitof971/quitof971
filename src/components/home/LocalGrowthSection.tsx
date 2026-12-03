@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { localGrowth } from "@/content/offers";
+import { contactHref } from "@/lib/contact";
 
 export function LocalGrowthSection() {
   return (
@@ -30,7 +31,7 @@ export function LocalGrowthSection() {
                 <p className="font-heading text-3xl font-semibold">{localGrowth.fee}</p>
                 <p className="text-xs text-steel">Setup technique possible : {localGrowth.setup}</p>
               </div>
-              <Button href="/contact?offre=Croissance%20locale" variant="secondary">
+              <Button href={contactHref("SEO", "Croissance locale")} variant="secondary">
                 En savoir plus
               </Button>
             </div>

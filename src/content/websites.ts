@@ -1,48 +1,74 @@
-export type WebsiteSolution = {
-  id: string;
-  name: string;
-  description: string;
-  advantages: string[];
-};
+import { contactHref } from "@/lib/contact";
+import type { CompareOffer } from "./diagnostics";
 
-export const websiteSolutions: WebsiteSolution[] = [
+export const websiteOffers: CompareOffer[] = [
   {
-    id: "vitrine",
-    name: "Site vitrine",
-    description:
-      "Une présentation claire de votre entreprise, de vos services et de vos coordonnées, pensée pour inspirer confiance dès la première visite.",
-    advantages: [
-      "Mise en avant de votre activité et de votre savoir-faire",
-      "Formulaire et coordonnées facilement accessibles",
-      "Design adapté à votre image de marque",
-      "Mise en ligne rapide",
+    id: "landing-page",
+    name: "Landing Page",
+    price: "À partir de 490 €",
+    description: "Une page unique, conçue pour présenter une offre et inciter à passer à l'action.",
+    profile: "Pour présenter une offre ou un service précis.",
+    highlights: [
+      "Page unique",
+      "Design personnalisé",
+      "Responsive",
+      "Formulaire de contact",
+      "Appels à l'action",
+      "Optimisation des conversions",
+      "SEO de base",
     ],
+    cta: "Demander un devis",
+    href: contactHref("Création de site internet", "Landing Page"),
   },
   {
-    id: "multipage",
-    name: "Site professionnel multipage",
-    description:
-      "Une structure plus complète avec plusieurs pages dédiées à vos services, vos réalisations et votre entreprise, pour approfondir votre présentation.",
-    advantages: [
-      "Une page dédiée par service ou activité",
-      "Espace pour présenter vos réalisations",
-      "Meilleure structuration pour le référencement",
-      "Plus d'espace pour convaincre vos visiteurs",
+    id: "site-vitrine",
+    name: "Site Internet Vitrine",
+    price: "À partir de 990 €",
+    description: "Un site professionnel multipage pour présenter votre entreprise et vos services.",
+    profile: "Pour présenter durablement votre entreprise et vos services.",
+    highlights: [
+      "Site professionnel multipage",
+      "Design personnalisé",
+      "Présentation des services",
+      "Formulaires de contact",
+      "Responsive",
+      "Référencement naturel de base",
+      "Optimisation des performances",
+      "Intégration des outils nécessaires",
     ],
+    cta: "Demander un devis",
+    href: contactHref("Création de site internet", "Site Internet Vitrine"),
   },
   {
-    id: "ecommerce",
-    name: "Site e-commerce",
+    id: "site-strategique",
+    name: "Site Internet Stratégique",
+    price: "À partir de 1 690 €",
+    badge: "Approche stratégique",
+    featured: true,
     description:
-      "Une boutique en ligne pour présenter et vendre vos produits, avec un parcours d'achat clair et sécurisé.",
-    advantages: [
-      "Catalogue produits organisé",
-      "Parcours d'achat simplifié",
-      "Gestion adaptée à votre catalogue",
-      "Base technique évolutive",
+      "Un site construit à partir de l'analyse de vos objectifs marketing et de votre clientèle cible.",
+    profile: "Pour un site aligné sur vos objectifs commerciaux et marketing.",
+    highlights: [
+      "Analyse des objectifs marketing",
+      "Analyse de la clientèle cible",
+      "Analyse concurrentielle",
+      "Stratégie de contenu",
+      "Arborescence stratégique",
+      "Design personnalisé",
+      "Site multipage",
+      "Optimisation SEO",
+      "Optimisation du parcours utilisateur",
+      "Optimisation des conversions",
+      "Intégration des outils de suivi",
+      "Recommandations stratégiques",
     ],
+    cta: "Demander un devis",
+    href: contactHref("Création de site internet", "Site Internet Stratégique"),
   },
 ];
+
+export const websiteQuoteNote =
+  "Les fonctionnalités spécifiques, les sites e-commerce et les projets complexes font l'objet d'un devis personnalisé.";
 
 export type WebsiteStrength = {
   title: string;
@@ -119,7 +145,7 @@ export const websiteFaqItems: WebsiteFaqItem[] = [
   {
     question: "Quel est le tarif d'un site internet ?",
     answer:
-      "Chaque projet est différent selon le nombre de pages, les fonctionnalités et le niveau de personnalisation souhaités. Nos tarifs sont donc établis sur devis, après un échange sur vos besoins.",
+      "Nos offres débutent à 490 € pour une landing page, 990 € pour un site vitrine et 1 690 € pour un site stratégique. Le tarif final dépend du nombre de pages, des fonctionnalités et du niveau de personnalisation : les fonctionnalités spécifiques et les projets complexes font l'objet d'un devis personnalisé.",
   },
   {
     question: "Puis-je faire modifier mon site après sa mise en ligne ?",

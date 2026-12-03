@@ -7,7 +7,37 @@ export const faqItems: FaqItem[] = [
   {
     question: "À quelles entreprises s'adresse Cyberattract ?",
     answer:
-      "Cyberattract s'adresse aux TPE, PME et entreprises de services qui souhaitent structurer leur acquisition de prospects, améliorer leur suivi commercial et automatiser certaines tâches, en France entière.",
+      "Cyberattract accompagne les TPE, PME et entreprises de services, quel que soit leur secteur d'activité, qui souhaitent structurer leur développement, en France entière.",
+  },
+  {
+    question: "En quoi consiste un diagnostic marketing ?",
+    answer:
+      "Un diagnostic marketing analyse votre entreprise, votre marché, vos clients et vos concurrents afin d'identifier vos forces, vos faiblesses et vos opportunités de développement. Il débouche sur des recommandations concrètes et une stratégie exploitable.",
+  },
+  {
+    question: "Quel diagnostic marketing choisir ?",
+    answer:
+      "Le diagnostic Express identifie rapidement les principaux axes d'amélioration, le diagnostic Stratégique permet de structurer votre marketing et de construire une stratégie de développement, et le diagnostic Premium approfondit votre stratégie ou revoit votre positionnement.",
+  },
+  {
+    question: "Le premier échange est-il différent du diagnostic ?",
+    answer:
+      "Oui. Le premier échange sert à comprendre votre projet et à vous orienter. Le diagnostic est une prestation payante, réalisée selon l'offre choisie.",
+  },
+  {
+    question: "La mise en œuvre de la stratégie est-elle incluse dans le diagnostic ?",
+    answer:
+      "Non. La mise en œuvre des solutions constitue une prestation distincte du diagnostic, sauf mention contraire dans une offre.",
+  },
+  {
+    question: "Comment fonctionne l'accompagnement marketing mensuel ?",
+    answer:
+      "Après un diagnostic marketing, un abonnement mensuel sur mesure peut être proposé pour mettre en œuvre, piloter, mesurer et optimiser votre stratégie. Son tarif est établi sur devis et il est réservé aux entreprises ayant réalisé un diagnostic marketing auprès de notre agence et validé leur stratégie.",
+  },
+  {
+    question: "Que contient un diagnostic de site internet ?",
+    answer:
+      "Selon l'offre, il analyse le design, la navigation, la compatibilité mobile, les contenus, le référencement naturel, la vitesse et les conversions de votre site, puis formule des recommandations et un plan d'action.",
   },
   {
     question: "Le budget Google Ads est-il compris dans les tarifs ?",
@@ -15,52 +45,12 @@ export const faqItems: FaqItem[] = [
       "Non. Le budget publicitaire est réglé directement à la plateforme publicitaire (Google Ads) et n'est pas inclus dans les honoraires de Cyberattract.",
   },
   {
-    question: "Faut-il déjà avoir un site internet ?",
+    question: "Pouvez-vous garantir des résultats ?",
     answer:
-      "Non. Une landing page dédiée peut être créée pour chaque service ou offre, indépendamment de votre site actuel.",
-  },
-  {
-    question: "Comment les appels et formulaires sont-ils suivis ?",
-    answer:
-      "Un système de tracking est mis en place pour identifier l'origine des appels et des formulaires, afin de mesurer les résultats des campagnes de façon fiable.",
-  },
-  {
-    question: "Combien de temps faut-il pour lancer une campagne ?",
-    answer:
-      "Le délai dépend du diagnostic initial, de la préparation des pages et des validations nécessaires. Un calendrier précis est communiqué après l'échange de diagnostic.",
+      "Non, aucun résultat n'est garanti. Les résultats dépendent notamment de la zone, du marché, du budget, de l'offre et de la réactivité commerciale.",
   },
   {
     question: "Travaillez-vous partout en France ?",
     answer: "Oui, l'accompagnement est proposé pour la France entière.",
-  },
-  {
-    question: "Pouvez-vous garantir un nombre de prospects ?",
-    answer:
-      "Non, aucune quantité de prospects n'est garantie. Les résultats dépendent notamment de la zone, du marché, du budget, de l'offre et de la réactivité commerciale.",
-  },
-  {
-    question: "Qui reste propriétaire du compte Google Ads ?",
-    answer:
-      "Le client reste idéalement propriétaire de son compte Google Ads. Ce point est précisé lors de la mise en place.",
-  },
-  {
-    question: "Comment fonctionne le suivi des leads ?",
-    answer:
-      "Les demandes sont organisées dans un tableau ou un CRM simple, avec un statut par prospect, des rappels et des relances pour éviter qu'une demande soit oubliée.",
-  },
-  {
-    question: "Les agents IA remplacent-ils les salariés ?",
-    answer:
-      "Non. Les agents IA complètent le marketing et le suivi commercial. Ils ne remplacent ni vos équipes ni les professionnels réglementés.",
-  },
-  {
-    question: "Les agents comptables et juridiques remplacent-ils un professionnel ?",
-    answer:
-      "Non. L'agent comptable assiste à l'organisation et à la préparation des informations, sans remplacer un expert-comptable. L'agent juridique aide à la rédaction, à la synthèse et à l'organisation, sans remplacer un avocat ou un juriste qualifié.",
-  },
-  {
-    question: "Les tarifs sont-ils avec ou sans engagement ?",
-    answer:
-      "Les conditions d'engagement sont précisées au moment de la proposition, en fonction de l'offre choisie et de vos besoins.",
   },
 ];

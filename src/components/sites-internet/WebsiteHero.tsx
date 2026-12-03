@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { contactHref } from "@/lib/contact";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/Breadcrumb";
 import { WebsiteMockupGraphic } from "./WebsiteMockupGraphic";
 
@@ -56,7 +57,7 @@ export function WebsiteHero({ breadcrumb }: { breadcrumb: BreadcrumbItem[] }) {
             transition={{ duration: 0.7, delay: 0.3 }}
           >
             <Button
-              href="/contact?offre=Site%20internet"
+              href={contactHref("Création de site internet")}
               size="lg"
               icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
             >

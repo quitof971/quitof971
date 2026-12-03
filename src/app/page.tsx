@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Hero } from "@/components/home/Hero";
 import { ExpertiseMarquee } from "@/components/home/ExpertiseMarquee";
-import { WebsiteShowcaseSection } from "@/components/home/WebsiteShowcaseSection";
-import { ProblemSection } from "@/components/home/ProblemSection";
-import { AcquisitionSection } from "@/components/home/AcquisitionSection";
+import { ApproachSection } from "@/components/home/ApproachSection";
+import { ExpertisesSection } from "@/components/home/ExpertisesSection";
+import { ComplementarySolutionsSection } from "@/components/home/ComplementarySolutionsSection";
 import { MethodSection } from "@/components/home/MethodSection";
-import { PricingSection } from "@/components/home/PricingSection";
-import { LocalGrowthSection } from "@/components/home/LocalGrowthSection";
+import { CustomSupportSection } from "@/components/home/CustomSupportSection";
 import { ResultsSection } from "@/components/home/ResultsSection";
-import { ConversionSection } from "@/components/home/ConversionSection";
-import { AISection } from "@/components/home/AISection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { FinalCTA } from "@/components/home/FinalCTA";
 import { faqItems } from "@/content/faq";
@@ -33,15 +30,12 @@ export default function HomePage() {
       />
       <Hero />
       <ExpertiseMarquee />
-      <ProblemSection />
-      <WebsiteShowcaseSection />
-      <AcquisitionSection />
+      <ApproachSection />
+      <ExpertisesSection />
+      <ComplementarySolutionsSection />
       <MethodSection />
-      <PricingSection />
-      <LocalGrowthSection />
+      <CustomSupportSection compact />
       <ResultsSection />
-      <ConversionSection />
-      <AISection />
       <FAQSection />
       <FinalCTA />
     </>

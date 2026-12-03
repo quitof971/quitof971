@@ -1,35 +1,3 @@
-export const problems = [
-  {
-    title: "Pas assez de demandes",
-    text: "Votre entreprise dépend encore trop du bouche-à-oreille, des recommandations ou de périodes d'activité irrégulières.",
-  },
-  {
-    title: "Un budget marketing difficile à mesurer",
-    text: "Vous investissez dans votre communication ou votre publicité sans toujours savoir précisément combien de prospects et de clients sont réellement générés.",
-  },
-  {
-    title: "Des prospects oubliés",
-    text: "Un appel non traité, une demande non rappelée, un rendez-vous non confirmé ou un devis non relancé peut rapidement devenir une vente perdue.",
-  },
-  {
-    title: "Trop de tâches manuelles",
-    text: "Vos équipes consacrent du temps à répondre, qualifier, organiser, relancer ou saisir des informations qui pourraient être automatisées.",
-  },
-];
-
-export const acquisitionFeatures = [
-  "Google Ads Search",
-  "Landing pages",
-  "Mots-clés et annonces",
-  "Ciblage géographique",
-  "Appels et formulaires",
-  "Tracking des conversions",
-  "CRM / pipeline commercial",
-  "Reporting",
-  "Optimisation",
-  "Visibilité locale",
-];
-
 export type AcquisitionFeatureDetail = {
   title: string;
   text: string;
@@ -81,23 +49,33 @@ export const acquisitionFeatureDetails: AcquisitionFeatureDetail[] = [
 export const methodSteps = [
   {
     number: "01",
-    title: "Analyse",
-    text: "Comprendre l'entreprise, ses besoins et ses objectifs.",
+    title: "Définition des objectifs",
+    text: "Comprendre les ambitions, les attentes, les besoins et les ressources de l'entreprise.",
   },
   {
     number: "02",
-    title: "Stratégie",
-    text: "Définir les actions marketing les plus pertinentes.",
+    title: "Diagnostic",
+    text: "Analyser l'entreprise, son marché, ses clients, ses concurrents et ses performances marketing.",
   },
   {
     number: "03",
-    title: "Déploiement",
-    text: "Mettre en place les solutions adaptées.",
+    title: "Identification des problématiques",
+    text: "Déterminer les forces, les faiblesses, les freins et les opportunités de développement.",
   },
   {
     number: "04",
-    title: "Optimisation",
-    text: "Mesurer les résultats et améliorer les performances.",
+    title: "Élaboration de la stratégie",
+    text: "Évaluer les différentes solutions possibles, sélectionner les plus pertinentes et construire un plan d'action adapté aux objectifs et au budget.",
+  },
+  {
+    number: "05",
+    title: "Mise en œuvre",
+    text: "Déployer les solutions retenues en accord avec le client : création de site internet, publicité, SEO, CRM, automatisation ou autres actions marketing pertinentes.",
+  },
+  {
+    number: "06",
+    title: "Mesure et optimisation",
+    text: "Mesurer les résultats à l'aide d'indicateurs de performance et ajuster les actions en fonction des résultats obtenus.",
   },
 ];
 

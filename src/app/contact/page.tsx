@@ -9,7 +9,7 @@ import { breadcrumbJsonLd } from "@/lib/jsonld";
 
 const title = "Contact";
 const description =
-  "Contactez Cyberattract pour un diagnostic de votre acquisition digitale : téléphone, e-mail ou formulaire détaillé.";
+  "Parlons de vos objectifs de développement : diagnostic marketing, création de site internet ou accompagnement marketing. Téléphone, e-mail ou formulaire.";
 
 export const metadata: Metadata = {
   title,
@@ -34,8 +34,8 @@ export default function ContactPage() {
 
       <PageHero
         eyebrow="Contact"
-        title="Demandez un diagnostic de votre acquisition."
-        text="Décrivez votre activité et votre objectif : nous revenons vers vous pour évaluer ce qui est réaliste et adapté."
+        title="Parlons de vos objectifs de développement."
+        text="Décrivez votre entreprise, vos objectifs et vos problématiques : nous revenons vers vous pour vous orienter vers la solution la plus adaptée."
         breadcrumb={breadcrumb}
       />
 
@@ -62,9 +62,17 @@ export default function ContactPage() {
               </p>
             </div>
 
+            <div className="flex flex-col gap-2 rounded-2xl border border-orange/25 bg-orange/5 p-6 text-sm leading-relaxed text-black/80">
+              <h2 className="font-heading text-base font-semibold">Premier échange et diagnostic : deux étapes distinctes</h2>
+              <p>
+                Le premier échange sert à comprendre votre projet et à vous orienter. Le diagnostic marketing ou
+                le diagnostic web est une prestation payante, réalisée selon l&apos;offre choisie.
+              </p>
+            </div>
+
             <p className="text-sm text-steel">
-              Aucune quantité de prospects n&apos;est garantie. Les réponses au diagnostic servent à
-              évaluer si votre situation est adaptée à nos offres.
+              Aucun résultat n&apos;est garanti. Les recommandations dépendent de votre situation, de votre
+              marché et de vos moyens.
             </p>
           </div>
 

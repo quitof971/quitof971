@@ -40,7 +40,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>{site.brand.name}</div>
         </div>
         <div style={{ display: "flex", fontSize: 56, fontWeight: 700, maxWidth: 900, lineHeight: 1.1 }}>
-          Transformez votre visibilité en clients.
+          Transformez vos objectifs en stratégie de croissance.
         </div>
         <div style={{ display: "flex", fontSize: 26, marginTop: 30, color: "#A7B0BC" }}>
           {site.brand.tagline} — {site.contact.area}

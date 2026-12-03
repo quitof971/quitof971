@@ -9,10 +9,10 @@ import { resolvePublicAsset } from "@/lib/assets";
 
 export function ResultsSection() {
   return (
-    <section id="resultats" className="bg-white py-20 sm:py-28">
+    <section id="resultats" className="bg-[#F0F2F5] py-20 sm:py-28">
       <Container>
         <SectionHeading
-          eyebrow="Résultats"
+          eyebrow="Nos réalisations"
           title="Mesurer avant de promettre."
           text="Les campagnes sont suivies à partir de données concrètes : conversions enregistrées, coûts, fréquence d'exposition, appels et formulaires."
         />

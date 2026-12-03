@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import Link from "next/link";
 import {
-  Check,
+  Info,
   Palette,
   MonitorSmartphone,
   Gauge,
@@ -15,15 +15,22 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
 import { Accordion } from "@/components/ui/Accordion";
-import { TiltCard } from "@/components/ui/TiltCard";
+import { OfferCardsGrid } from "@/components/ui/OfferCardsGrid";
 import { ProcessSteps } from "@/components/ui/ProcessSteps";
 import { WebsiteHero } from "@/components/sites-internet/WebsiteHero";
-import { websiteSolutions, websiteStrengths, websiteProcess, websiteFaqItems } from "@/content/websites";
+import {
+  websiteFaqItems,
+  websiteOffers,
+  websiteProcess,
+  websiteQuoteNote,
+  websiteStrengths,
+} from "@/content/websites";
+import { contactHref } from "@/lib/contact";
 import { breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/jsonld";
 
 const title = "Création de sites internet professionnels";
 const description =
-  "Cyberattract conçoit des sites vitrines, multipages et e-commerce sur mesure, pensés pour valoriser votre entreprise et transformer vos visiteurs en clients.";
+  "Création de sites internet professionnels : landing page, site vitrine ou site stratégique, adaptés aux objectifs commerciaux de votre entreprise.";
 
 export const metadata: Metadata = {
   title,
@@ -60,39 +67,41 @@ export default function SitesInternetPage() {
 
       <WebsiteHero breadcrumb={breadcrumb} />
 
-      {/* Nos solutions */}
-      <section className="bg-white py-20 sm:py-28">
+      {/* Nos offres de création */}
+      <section id="offres-sites" className="scroll-mt-24 bg-white py-20 sm:py-28">
         <Container>
           <SectionHeading
-            eyebrow="Nos solutions"
-            title="Un format de site adapté à votre activité."
-            text="Chaque projet est différent : voici les grandes familles de sites que nous construisons."
+            eyebrow="Nos offres de création"
+            title="Des sites pensés pour vos objectifs commerciaux et marketing."
+            text="Nous ne créons pas uniquement des sites esthétiques : chaque site est adapté aux objectifs commerciaux et marketing de l'entreprise."
           />
 
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {websiteSolutions.map((solution, index) => (
-              <Reveal key={solution.id} delay={index * 0.08}>
-                <TiltCard className="rounded-2xl border border-border bg-white">
-                  <div className="flex h-full flex-col gap-4 p-6 sm:p-7">
-                    <h3 className="font-heading text-lg font-semibold">{solution.name}</h3>
-                    <p className="text-sm leading-relaxed text-steel">{solution.description}</p>
-                    <ul className="flex flex-1 flex-col gap-2.5 border-t border-border pt-4">
-                      {solution.advantages.map((advantage) => (
-                        <li key={advantage} className="flex items-start gap-2 text-sm text-black/75">
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
-                          {advantage}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </TiltCard>
-              </Reveal>
-            ))}
+          <OfferCardsGrid offers={websiteOffers} />
+
+          <div className="mx-auto mt-10 flex max-w-3xl items-start gap-2.5 rounded-2xl border border-orange/25 bg-[#F7F8FA] p-5 text-sm leading-relaxed text-black/80">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+            <p>
+              {websiteQuoteNote} Vous avez déjà un site ? Commencez par un{" "}
+              <Link
+                href="/diagnostic-site-internet"
+                className="font-medium text-black underline underline-offset-2 hover:text-orange"
+              >
+                diagnostic de site internet
+              </Link>{" "}
+              avant d&apos;envisager sa{" "}
+              <Link
+                href={contactHref("Refonte de site internet")}
+                className="font-medium text-black underline underline-offset-2 hover:text-orange"
+              >
+                refonte
+              </Link>
+              .
+            </p>
           </div>
         </Container>
       </section>
 
-      {/* Pourquoi choisir Cyber Attract */}
+      {/* Pourquoi choisir Cyberattract */}
       <section className="bg-[#F0F2F5] py-20 sm:py-28">
         <Container>
           <SectionHeading eyebrow="Pourquoi nous choisir" title="Pourquoi choisir Cyberattract ?" />
@@ -153,11 +162,11 @@ export default function SitesInternetPage() {
             Donnons vie à votre projet digital.
           </h2>
           <p className="max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
-            Décrivez votre projet et recevez un devis adapté à vos besoins, sans engagement.
+            Décrivez votre projet : nous vous répondons avec une proposition adaptée à vos besoins.
           </p>
 
           <div className="mt-2">
-            <Button href="/contact?offre=Site%20internet" size="lg">
+            <Button href={contactHref("Création de site internet")} size="lg">
               Demander mon devis
             </Button>
           </div>

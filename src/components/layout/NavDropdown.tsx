@@ -3,17 +3,29 @@
 import { useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import Link from "next/link";
-import { ChevronDown, Globe, LayoutGrid, type LucideIcon } from "lucide-react";
+import { Bot, ChevronDown, Compass, Globe, Megaphone, ScanSearch, type LucideIcon } from "lucide-react";
 import type { NavLink } from "@/content/site";
 
 const itemMeta: Record<string, { icon: LucideIcon; description: string }> = {
+  "/diagnostic-marketing": {
+    icon: Compass,
+    description: "Comprendre votre marché et construire votre stratégie",
+  },
   "/sites-internet": {
     icon: Globe,
-    description: "Sites vitrines, multipages et e-commerce sur mesure",
+    description: "Landing pages et sites internet adaptés à vos objectifs",
   },
-  "/offres": {
-    icon: LayoutGrid,
-    description: "Nos formules marketing et leurs tarifs",
+  "/diagnostic-site-internet": {
+    icon: ScanSearch,
+    description: "Audit de votre site : design, SEO, performances",
+  },
+  "/acquisition": {
+    icon: Megaphone,
+    description: "Google Ads, référencement, landing pages et suivi",
+  },
+  "/ia-automatisation": {
+    icon: Bot,
+    description: "Agents IA et automatisation des tâches répétitives",
   },
 };
 
@@ -54,7 +66,7 @@ export function NavDropdown({ label, links }: { label: string; links: readonly N
       </button>
 
       <div
-        className={`absolute left-1/2 top-full z-50 w-72 -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
+        className={`absolute left-1/2 top-full z-50 w-[22rem] -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
           open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
         }`}
       >

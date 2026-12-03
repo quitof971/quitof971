@@ -1,3 +1,5 @@
+import { contactHref } from "@/lib/contact";
+
 export type Offer = {
   id: string;
   name: string;
@@ -40,7 +42,7 @@ export const acquisitionOffers: Offer[] = [
       "Optimisation de base",
     ],
     cta: "Choisir l'Offre Pilote",
-    href: "/contact?offre=Offre%20Pilote",
+    href: contactHref("Google Ads", "Offre Pilote"),
   },
   {
     id: "standard",
@@ -71,7 +73,7 @@ export const acquisitionOffers: Offer[] = [
       "Recommandations commerciales",
     ],
     cta: "Découvrir l'Offre Standard",
-    href: "/contact?offre=Offre%20Standard",
+    href: contactHref("Google Ads", "Offre Standard"),
   },
   {
     id: "premium",
@@ -110,7 +112,7 @@ export const acquisitionOffers: Offer[] = [
       "Suivi des devis et propositions commerciales",
     ],
     cta: "Découvrir l'Offre Premium",
-    href: "/contact?offre=Offre%20Premium",
+    href: contactHref("Google Ads", "Offre Premium"),
   },
 ];
 
@@ -500,4 +502,56 @@ export const aiPacks: AIPack[] = [
 export const aiDisclaimers = [
   "L'agent comptable assiste à l'organisation et à la préparation des informations. Il ne remplace pas un expert-comptable.",
   "L'agent juridique fournit une aide à la rédaction, à la synthèse et à l'organisation. Il ne remplace pas un avocat ou un juriste qualifié.",
+];
+
+export type ComplementaryOffer = {
+  id: string;
+  name: string;
+  price: string;
+  text: string;
+  cta: string;
+  href: string;
+};
+
+export const complementaryOffers: ComplementaryOffer[] = [
+  {
+    id: "google-ads",
+    name: "Google Ads",
+    price: "À partir de 350 €/mois",
+    text: "Gestion de vos campagnes Google Ads. Le budget publicitaire est réglé directement à Google et n'est pas inclus.",
+    cta: "Demander un devis",
+    href: contactHref("Google Ads"),
+  },
+  {
+    id: "seo",
+    name: "Référencement naturel (SEO)",
+    price: "Sur devis",
+    text: "Prestations de référencement naturel proposées selon vos besoins.",
+    cta: "Demander un devis",
+    href: contactHref("SEO"),
+  },
+  {
+    id: "crm",
+    name: "CRM et suivi commercial",
+    price: "Sur devis",
+    text: "Organisation et suivi de vos prospects : CRM, pipeline commercial et relances, selon vos besoins.",
+    cta: "Demander un devis",
+    href: contactHref("CRM et automatisation"),
+  },
+  {
+    id: "automatisation",
+    name: "Automatisation et IA",
+    price: "Sur devis",
+    text: "Automatisation des tâches répétitives et agents IA, selon vos besoins.",
+    cta: "Demander un devis",
+    href: contactHref("CRM et automatisation"),
+  },
+  {
+    id: "accompagnement",
+    name: "Accompagnement marketing",
+    price: "Abonnement mensuel sur devis",
+    text: "Réservé aux entreprises ayant réalisé un diagnostic marketing auprès de notre agence et validé leur stratégie personnalisée.",
+    cta: "Voir les diagnostics marketing",
+    href: "/diagnostic-marketing#offres-diagnostic",
+  },
 ];
