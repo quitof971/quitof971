@@ -60,15 +60,3 @@ export const mainExpertises: MainExpertise[] = [
     href: "/sites-internet",
   },
 ];
-
-export const complementarySolutions = [
-  "Google Ads",
-  "Référencement naturel",
-  "Landing pages",
-  "Acquisition digitale",
-  "CRM et suivi commercial",
-  "Intelligence artificielle",
-  "Automatisation",
-  "Accompagnement marketing",
-  "Reporting et optimisation",
-];

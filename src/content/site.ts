@@ -7,15 +7,13 @@ const nav: NavItem[] = [
     label: "Nos services",
     links: [
       { label: "Diagnostic et stratégie marketing", href: "/diagnostic-marketing" },
-      { label: "Création de sites internet", href: "/sites-internet" },
       { label: "Diagnostic de site internet", href: "/diagnostic-site-internet" },
-      { label: "Solutions marketing et digitales", href: "/acquisition" },
-      { label: "IA et automatisation", href: "/ia-automatisation" },
+      { label: "Création de sites internet", href: "/sites-internet" },
+      { label: "Accompagnement marketing sur mesure", href: "/diagnostic-marketing#accompagnement-sur-mesure" },
     ],
   },
   { label: "Nos offres", href: "/offres" },
   { label: "Notre méthode", href: "/#methode" },
-  { label: "Nos réalisations", href: "/resultats" },
   { label: "À propos", href: "/a-propos" },
   { label: "Contact", href: "/contact" },
 ];
@@ -44,11 +42,9 @@ export const site = {
   nav,
   footerServices: [
     { label: "Diagnostic et stratégie marketing", href: "/diagnostic-marketing" },
-    { label: "Création de sites internet", href: "/sites-internet" },
     { label: "Diagnostic de site internet", href: "/diagnostic-site-internet" },
-    { label: "Solutions marketing et digitales", href: "/acquisition" },
-    { label: "IA et automatisation", href: "/ia-automatisation" },
-    { label: "Suivi & conversion", href: "/suivi-conversion" },
+    { label: "Création de sites internet", href: "/sites-internet" },
+    { label: "Accompagnement marketing sur mesure", href: "/diagnostic-marketing#accompagnement-sur-mesure" },
   ],
   footerLegal: [
     { label: "Mentions légales", href: "/mentions-legales" },

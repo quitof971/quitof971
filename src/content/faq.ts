@@ -30,9 +30,9 @@ export const faqItems: FaqItem[] = [
       "Non. La mise en œuvre des solutions constitue une prestation distincte du diagnostic, sauf mention contraire dans une offre.",
   },
   {
-    question: "Comment fonctionne l'accompagnement marketing mensuel ?",
+    question: "Comment fonctionne l'accompagnement marketing sur mesure ?",
     answer:
-      "Après un diagnostic marketing, un abonnement mensuel sur mesure peut être proposé pour mettre en œuvre, piloter, mesurer et optimiser votre stratégie. Son tarif est établi sur devis et il est réservé aux entreprises ayant réalisé un diagnostic marketing auprès de notre agence et validé leur stratégie.",
+      "C'est un abonnement mensuel entièrement personnalisé, sur devis, sans pack ni niveau prédéfini. Il est exclusivement accessible aux entreprises ayant réalisé un diagnostic marketing auprès de notre agence et validé leur stratégie.",
   },
   {
     question: "Que contient un diagnostic de site internet ?",
@@ -40,9 +40,9 @@ export const faqItems: FaqItem[] = [
       "Selon l'offre, il analyse le design, la navigation, la compatibilité mobile, les contenus, le référencement naturel, la vitesse et les conversions de votre site, puis formule des recommandations et un plan d'action.",
   },
   {
-    question: "Le budget Google Ads est-il compris dans les tarifs ?",
+    question: "Quelles sont vos offres ?",
     answer:
-      "Non. Le budget publicitaire est réglé directement à la plateforme publicitaire (Google Ads) et n'est pas inclus dans les honoraires de Cyberattract.",
+      "Nos offres structurées sont le diagnostic marketing, le diagnostic de site internet et la création de sites internet. Le déploiement de la stratégie marketing et l'accompagnement marketing sur mesure sont entièrement personnalisés, sur devis. Nous ne proposons pas de packs marketing standardisés.",
   },
   {
     question: "Pouvez-vous garantir des résultats ?",

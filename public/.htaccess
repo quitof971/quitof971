@@ -18,6 +18,11 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^www\.cyberattract\.fr$ [NC]
 RewriteRule ^ https://cyberattract.fr%{REQUEST_URI} [L,R=301]
 
+# Pages removed in the new positioning: permanent redirects so old
+# links and search-engine results land on the closest current page.
+RewriteRule ^(ia-automatisation|acquisition|suivi-conversion)(\.html)?/?$ https://cyberattract.fr/offres [R=301,L]
+RewriteRule ^resultats(\.html)?/?$ https://cyberattract.fr/ [R=301,L]
+
 # Serve the matching .html file for a clean URL even though a
 # same-named directory also exists.
 RewriteCond %{REQUEST_FILENAME}.html -f

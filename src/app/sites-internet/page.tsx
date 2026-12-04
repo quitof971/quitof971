@@ -172,9 +172,12 @@ export default function SitesInternetPage() {
           </div>
 
           <p className="text-sm text-white/50">
-            Besoin aussi de générer des demandes avec de la publicité ?{" "}
-            <Link href="/offres" className="font-medium text-white underline underline-offset-2 hover:text-white/80">
-              Découvrez nos offres marketing
+            Besoin d&apos;abord de clarifier votre stratégie ?{" "}
+            <Link
+              href="/diagnostic-marketing"
+              className="font-medium text-white underline underline-offset-2 hover:text-white/80"
+            >
+              Découvrez nos diagnostics marketing
             </Link>
             .
           </p>

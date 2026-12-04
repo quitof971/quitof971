@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import Link from "next/link";
-import { Bot, ChevronDown, Compass, Globe, Megaphone, ScanSearch, type LucideIcon } from "lucide-react";
+import { ChevronDown, Compass, Globe, Handshake, ScanSearch, type LucideIcon } from "lucide-react";
 import type { NavLink } from "@/content/site";
 
 const itemMeta: Record<string, { icon: LucideIcon; description: string }> = {
@@ -11,21 +11,17 @@ const itemMeta: Record<string, { icon: LucideIcon; description: string }> = {
     icon: Compass,
     description: "Comprendre votre marché et construire votre stratégie",
   },
-  "/sites-internet": {
-    icon: Globe,
-    description: "Landing pages et sites internet adaptés à vos objectifs",
-  },
   "/diagnostic-site-internet": {
     icon: ScanSearch,
     description: "Audit de votre site : design, SEO, performances",
   },
-  "/acquisition": {
-    icon: Megaphone,
-    description: "Google Ads, référencement, landing pages et suivi",
+  "/sites-internet": {
+    icon: Globe,
+    description: "Landing pages et sites internet adaptés à vos objectifs",
   },
-  "/ia-automatisation": {
-    icon: Bot,
-    description: "Agents IA et automatisation des tâches répétitives",
+  "/diagnostic-marketing#accompagnement-sur-mesure": {
+    icon: Handshake,
+    description: "Un abonnement mensuel personnalisé, sur devis",
   },
 };
 

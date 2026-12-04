@@ -236,7 +236,7 @@ export function ContactForm() {
           label="Message complémentaire"
           name="message"
           rows={4}
-          defaultValue={formule ? `Offre concernée : ${formule}` : undefined}
+          defaultValue={formule ? `Offre ou solution concernée : ${formule}` : undefined}
           error={errors.message}
           className="sm:col-span-2"
         />

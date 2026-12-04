@@ -9,10 +9,8 @@ export const serviceOptions = [
   "Diagnostic Web Premium",
   "Création de site internet",
   "Refonte de site internet",
-  "Google Ads",
-  "SEO",
-  "CRM et automatisation",
-  "Accompagnement marketing",
+  "Déploiement de la stratégie marketing",
+  "Accompagnement marketing sur mesure",
   "Je ne sais pas encore",
 ] as const;
 

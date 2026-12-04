@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 const values = [
-  { icon: Crosshair, title: "Clarté", text: "Des offres et des tarifs présentés sans jargon, pour être compris rapidement." },
+  { icon: Crosshair, title: "Clarté", text: "Des offres et des solutions présentées sans jargon, pour identifier rapidement ce qui répond à vos besoins." },
   { icon: Compass, title: "Stratégie sur-mesure", text: "Une approche adaptée au secteur, au marché, au panier moyen et à la zone commerciale de chaque entreprise." },
   { icon: Gauge, title: "Mesure", text: "Des actions suivies à partir d'indicateurs concrets, sans promesses en l'air." },
   { icon: ListChecks, title: "Diagnostic", text: "Comprendre la situation de l'entreprise avant de proposer la moindre solution." },

@@ -62,7 +62,7 @@ export function Logo({
           <span className="text-blue">Attract</span>
         </span>
         <span className={`text-[11px] font-medium uppercase tracking-[0.12em] ${subColor}`}>
-          Marketing digital & automatisation
+          Conseil & stratégie marketing
         </span>
       </span>
     </span>

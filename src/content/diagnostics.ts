@@ -357,7 +357,7 @@ export const customSupport = {
   introShort:
     "Après un diagnostic marketing, nous proposons un abonnement mensuel sur mesure pour mettre en œuvre, piloter, mesurer et optimiser votre stratégie personnalisée.",
   pricing:
-    "Le tarif de l'abonnement est déterminé individuellement selon les solutions retenues, les objectifs du client et la charge de travail nécessaire.",
+    "Le contenu de l'accompagnement et son tarif mensuel sont déterminés selon les objectifs de l'entreprise, les actions nécessaires et la charge de travail. Aucune formule ni aucun tarif n'est prédéfini.",
   items: [
     "La mise en œuvre du plan d'action stratégique",
     "Le pilotage des actions marketing",
