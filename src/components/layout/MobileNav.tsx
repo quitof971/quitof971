@@ -54,7 +54,13 @@ export function MobileNav({
       <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 py-6">
         {site.nav.map((item) =>
           "links" in item ? (
-            <MobileNavAccordion key={item.label} label={item.label} links={item.links} onNavigate={onClose} />
+            <MobileNavAccordion
+              key={item.label}
+              label={item.label}
+              links={item.links}
+              featured={item.featured}
+              onNavigate={onClose}
+            />
           ) : (
             <Link
               key={item.label}
@@ -90,10 +96,12 @@ export function MobileNav({
 function MobileNavAccordion({
   label,
   links,
+  featured,
   onNavigate,
 }: {
   label: string;
   links: NavLink[];
+  featured?: { label: string; links: NavLink[] };
   onNavigate: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -132,6 +140,23 @@ function MobileNavAccordion({
                   {link.label}
                 </Link>
               ))}
+              {featured ? (
+                <>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-orange-light">
+                    {featured.label}
+                  </p>
+                  {featured.links.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={onNavigate}
+                      className="rounded-lg py-2.5 text-lg font-medium text-white/75 transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </>
+              ) : null}
             </div>
           </motion.div>
         ) : null}

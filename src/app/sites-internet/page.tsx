@@ -90,7 +90,7 @@ export default function SitesInternetPage() {
               </Link>{" "}
               avant d&apos;envisager sa{" "}
               <Link
-                href={contactHref("Refonte de site internet")}
+                href={contactHref("Création de site internet", "Refonte de site internet")}
                 className="font-medium text-black underline underline-offset-2 hover:text-orange"
               >
                 refonte

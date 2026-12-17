@@ -36,7 +36,7 @@ export function Header({ logoSrc }: { logoSrc?: string | null }) {
         <nav aria-label="Navigation principale" className="hidden items-center gap-5 xl:flex">
           {site.nav.map((item) =>
             "links" in item ? (
-              <NavDropdown key={item.label} label={item.label} links={item.links} />
+              <NavDropdown key={item.label} label={item.label} links={item.links} featured={item.featured} />
             ) : (
               <Link
                 key={item.label}

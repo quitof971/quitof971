@@ -55,8 +55,8 @@ export function Hero() {
             className="flex flex-col gap-4"
           >
             <div className="flex flex-wrap gap-4">
-              <Button href="/offres" size="lg" icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
-                Découvrir nos offres
+              <Button href="/#packs-phares" size="lg" icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
+                Découvrir nos packs phares
               </Button>
               <Button href="/contact" variant="ghost" size="lg" className="text-white">
                 Parlons de votre projet

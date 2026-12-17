@@ -1,17 +1,13 @@
 import { z } from "zod";
 
 export const serviceOptions = [
-  "Diagnostic marketing Express",
-  "Diagnostic marketing Stratégique",
-  "Diagnostic marketing Premium",
-  "Diagnostic Web Express",
-  "Diagnostic Web Complet",
-  "Diagnostic Web Premium",
+  "Diagnostic marketing stratégique",
+  "Diagnostic Web",
   "Création de site internet",
-  "Refonte de site internet",
-  "Déploiement de la stratégie marketing",
   "Accompagnement marketing sur mesure",
-  "Je ne sais pas encore",
+  "Pack Web Performance",
+  "Pack Business Growth",
+  "Autre demande",
 ] as const;
 
 export type ServiceOption = (typeof serviceOptions)[number];

@@ -25,7 +25,7 @@ export function MethodSection() {
 
         <div className="mt-8 flex justify-center lg:justify-start">
           <Button
-            href="/offres"
+            href="/diagnostic-marketing"
             variant="ghost"
             size="md"
             className="text-white/80 hover:text-white"

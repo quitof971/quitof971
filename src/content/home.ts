@@ -18,6 +18,19 @@ export const approach = {
   ],
 };
 
+export const philosophy = {
+  text: "Cyber Attract est une agence généraliste de marketing stratégique et digital. Nous ne vendons pas systématiquement les mêmes actions à toutes les entreprises : les solutions sont sélectionnées selon vos objectifs, vos problématiques, votre marché et vos ressources.",
+  chain: [
+    "Objectifs",
+    "Diagnostic",
+    "Analyse stratégique",
+    "Stratégie personnalisée",
+    "Déploiement",
+    "Mesure des performances",
+    "Optimisation",
+  ],
+};
+
 export type MainExpertise = {
   id: string;
   name: string;

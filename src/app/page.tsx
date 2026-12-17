@@ -4,9 +4,8 @@ import { Hero } from "@/components/home/Hero";
 import { ExpertiseMarquee } from "@/components/home/ExpertiseMarquee";
 import { ApproachSection } from "@/components/home/ApproachSection";
 import { ExpertisesSection } from "@/components/home/ExpertisesSection";
-import { StrategyDeploymentSection } from "@/components/home/StrategyDeploymentSection";
+import { PacksSection } from "@/components/home/PacksSection";
 import { MethodSection } from "@/components/home/MethodSection";
-import { CustomSupportSection } from "@/components/home/CustomSupportSection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { FinalCTA } from "@/components/home/FinalCTA";
 import { faqItems } from "@/content/faq";
@@ -31,9 +30,8 @@ export default function HomePage() {
       <ExpertiseMarquee />
       <ApproachSection />
       <ExpertisesSection />
-      <StrategyDeploymentSection />
+      <PacksSection />
       <MethodSection />
-      <CustomSupportSection compact />
       <FAQSection />
       <FinalCTA />
     </>

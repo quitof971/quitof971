@@ -8,7 +8,7 @@ const routes = [
   "/diagnostic-marketing",
   "/sites-internet",
   "/diagnostic-site-internet",
-  "/offres",
+  "/accompagnement-marketing",
   "/a-propos",
   "/contact",
   "/mentions-legales",

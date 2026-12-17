@@ -61,7 +61,7 @@ export const marketingDiagnostics: CompareOffer[] = [
       "Recommandations personnalisées.",
     ],
     cta: "Choisir le diagnostic Express",
-    href: contactHref("Diagnostic marketing Express"),
+    href: contactHref("Diagnostic marketing stratégique", "Diagnostic marketing Express"),
   },
   {
     id: "marketing-strategique",
@@ -112,7 +112,7 @@ export const marketingDiagnostics: CompareOffer[] = [
       "Indicateurs de performance.",
     ],
     cta: "Choisir le diagnostic Stratégique",
-    href: contactHref("Diagnostic marketing Stratégique"),
+    href: contactHref("Diagnostic marketing stratégique", "Diagnostic marketing Stratégique"),
   },
   {
     id: "marketing-premium",
@@ -167,7 +167,7 @@ export const marketingDiagnostics: CompareOffer[] = [
       "Tableau de suivi des performances.",
     ],
     cta: "Choisir le diagnostic Premium",
-    href: contactHref("Diagnostic marketing Premium"),
+    href: contactHref("Diagnostic marketing stratégique", "Diagnostic marketing Premium"),
   },
 ];
 
@@ -242,7 +242,7 @@ export const webDiagnostics: CompareOffer[] = [
       "Recommandations prioritaires.",
     ],
     cta: "Choisir le diagnostic Web Express",
-    href: contactHref("Diagnostic Web Express"),
+    href: contactHref("Diagnostic Web", "Diagnostic Web Express"),
   },
   {
     id: "web-complet",
@@ -277,7 +277,7 @@ export const webDiagnostics: CompareOffer[] = [
       "Plan d'action hiérarchisé.",
     ],
     cta: "Choisir le diagnostic Web Complet",
-    href: contactHref("Diagnostic Web Complet"),
+    href: contactHref("Diagnostic Web", "Diagnostic Web Complet"),
   },
   {
     id: "web-premium",
@@ -312,7 +312,7 @@ export const webDiagnostics: CompareOffer[] = [
       "Plan d'action détaillé.",
     ],
     cta: "Choisir le diagnostic Web Premium",
-    href: contactHref("Diagnostic Web Premium"),
+    href: contactHref("Diagnostic Web", "Diagnostic Web Premium"),
   },
 ];
 
@@ -369,6 +369,6 @@ export const customSupport = {
   badge: "Abonnement mensuel sur devis",
   reserved:
     "Cet accompagnement est exclusivement réservé aux entreprises ayant réalisé un diagnostic marketing auprès de notre agence et validé leur stratégie personnalisée.",
-  cta: "Découvrir nos diagnostics marketing",
-  href: "/diagnostic-marketing#offres-diagnostic",
+  cta: "Découvrir l'accompagnement marketing",
+  href: "/accompagnement-marketing",
 };

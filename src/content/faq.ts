@@ -42,7 +42,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "Quelles sont vos offres ?",
     answer:
-      "Nos offres structurées sont le diagnostic marketing, le diagnostic de site internet et la création de sites internet. Le déploiement de la stratégie marketing et l'accompagnement marketing sur mesure sont entièrement personnalisés, sur devis. Nous ne proposons pas de packs marketing standardisés.",
+      "Vous pouvez souscrire chaque prestation individuellement : diagnostic marketing, diagnostic de site internet, création de sites internet ou accompagnement marketing sur mesure. Nos deux packs phares, Web Performance et Business Growth, associent une prestation initiale et un accompagnement mensuel avec 20 % d'économies par rapport aux mêmes prestations souscrites séparément. Leur tarif est établi sur devis personnalisé.",
   },
   {
     question: "Pouvez-vous garantir des résultats ?",

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import Link from "next/link";
-import { ChevronDown, Compass, Globe, Handshake, ScanSearch, type LucideIcon } from "lucide-react";
+import { ChevronDown, Compass, Gauge, Globe, Handshake, ScanSearch, TrendingUp, type LucideIcon } from "lucide-react";
 import type { NavLink } from "@/content/site";
 
 const itemMeta: Record<string, { icon: LucideIcon; description: string }> = {
@@ -19,13 +19,53 @@ const itemMeta: Record<string, { icon: LucideIcon; description: string }> = {
     icon: Globe,
     description: "Landing pages et sites internet adaptés à vos objectifs",
   },
-  "/diagnostic-marketing#accompagnement-sur-mesure": {
+  "/accompagnement-marketing": {
     icon: Handshake,
     description: "Un abonnement mensuel personnalisé, sur devis",
   },
+  "/#pack-web-performance": {
+    icon: Gauge,
+    description: "Site internet + accompagnement mensuel · -20 %",
+  },
+  "/#pack-business-growth": {
+    icon: TrendingUp,
+    description: "Stratégie marketing + accompagnement mensuel · -20 %",
+  },
 };
 
-export function NavDropdown({ label, links }: { label: string; links: readonly NavLink[] }) {
+function DropdownLink({ link, onNavigate }: { link: NavLink; onNavigate: () => void }) {
+  const meta = itemMeta[link.href];
+  const Icon = meta?.icon;
+  return (
+    <li>
+      <Link
+        href={link.href}
+        onClick={onNavigate}
+        className="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition-colors hover:border-white/10 hover:bg-white/[0.06]"
+      >
+        {Icon ? (
+          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange/15 text-orange-light transition-colors group-hover:bg-orange group-hover:text-white">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+        ) : null}
+        <span className="flex flex-col">
+          <span className="text-sm font-semibold text-white">{link.label}</span>
+          {meta ? <span className="text-xs leading-relaxed text-white/55">{meta.description}</span> : null}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+export function NavDropdown({
+  label,
+  links,
+  featured,
+}: {
+  label: string;
+  links: readonly NavLink[];
+  featured?: { label: string; links: readonly NavLink[] };
+}) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -68,30 +108,22 @@ export function NavDropdown({ label, links }: { label: string; links: readonly N
       >
         <div className="overflow-hidden rounded-2xl border border-[rgba(60,110,255,0.35)] bg-[rgba(9,7,6,0.94)] shadow-[0_24px_60px_-20px_rgba(10,77,245,0.5)] backdrop-blur-xl">
           <ul className="flex flex-col gap-1 p-2">
-            {links.map((link) => {
-              const meta = itemMeta[link.href];
-              const Icon = meta?.icon;
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition-colors hover:border-white/10 hover:bg-white/[0.06]"
-                  >
-                    {Icon ? (
-                      <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange/15 text-orange-light transition-colors group-hover:bg-orange group-hover:text-white">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    ) : null}
-                    <span className="flex flex-col">
-                      <span className="text-sm font-semibold text-white">{link.label}</span>
-                      {meta ? <span className="text-xs leading-relaxed text-white/55">{meta.description}</span> : null}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+            {links.map((link) => (
+              <DropdownLink key={link.href} link={link} onNavigate={() => setOpen(false)} />
+            ))}
           </ul>
+          {featured ? (
+            <div className="border-t border-white/10 p-2">
+              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-orange-light">
+                {featured.label}
+              </p>
+              <ul className="flex flex-col gap-1">
+                {featured.links.map((link) => (
+                  <DropdownLink key={link.href} link={link} onNavigate={() => setOpen(false)} />
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

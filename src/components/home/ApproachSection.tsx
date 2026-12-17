@@ -1,8 +1,8 @@
-import { Lightbulb, Search, Target } from "lucide-react";
+import { ArrowRight, Lightbulb, Search, Target } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { approach } from "@/content/home";
+import { approach, philosophy } from "@/content/home";
 
 const icons = [Search, Lightbulb, Target];
 
@@ -33,6 +33,24 @@ export function ApproachSection() {
             );
           })}
         </div>
+
+        <Reveal>
+          <div className="mt-10 flex flex-col gap-5 rounded-2xl border border-orange/25 bg-[#F7F8FA] p-6 sm:p-8">
+            <p className="max-w-3xl text-base leading-relaxed text-black/80">{philosophy.text}</p>
+            <ol className="flex flex-wrap items-center gap-x-2 gap-y-2.5" aria-label="Notre démarche">
+              {philosophy.chain.map((step, index) => (
+                <li key={step} className="flex items-center gap-2">
+                  <span className="rounded-full border border-border bg-white px-3.5 py-1.5 text-sm font-medium text-black/80">
+                    {step}
+                  </span>
+                  {index < philosophy.chain.length - 1 ? (
+                    <ArrowRight className="h-4 w-4 shrink-0 text-orange" aria-hidden="true" />
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Reveal>
       </Container>
     </section>
   );

@@ -3,7 +3,7 @@
 # `next build` with output:"export" writes both <route>.html and a
 # same-named <route>/ directory (client-navigation payload files, no
 # index.html inside). Left to its default behavior, a web server that
-# notices /offres matches a real directory redirects to /offres/ first,
+# notices /contact matches a real directory redirects to /contact/ first,
 # then 403s there since that directory has no index file — breaking
 # every route except the homepage.
 
@@ -20,7 +20,8 @@ RewriteRule ^ https://cyberattract.fr%{REQUEST_URI} [L,R=301]
 
 # Pages removed in the new positioning: permanent redirects so old
 # links and search-engine results land on the closest current page.
-RewriteRule ^(ia-automatisation|acquisition|suivi-conversion)(\.html)?/?$ https://cyberattract.fr/offres [R=301,L]
+RewriteRule ^(ia-automatisation|acquisition|suivi-conversion)(\.html)?/?$ https://cyberattract.fr/accompagnement-marketing [R=301,L]
+RewriteRule ^offres(\.html)?/?$ https://cyberattract.fr/#packs-phares [R=301,L,NE]
 RewriteRule ^resultats(\.html)?/?$ https://cyberattract.fr/ [R=301,L]
 
 # Serve the matching .html file for a clean URL even though a

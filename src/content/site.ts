@@ -1,5 +1,11 @@
 export type NavLink = { label: string; href: string };
-export type NavItem = NavLink | { label: string; links: NavLink[] };
+export type NavDropdownItem = {
+  label: string;
+  links: NavLink[];
+  /** Separate category displayed under the main links (e.g. "Nos packs phares"). */
+  featured?: { label: string; links: NavLink[] };
+};
+export type NavItem = NavLink | NavDropdownItem;
 
 const nav: NavItem[] = [
   { label: "Accueil", href: "/" },
@@ -9,10 +15,16 @@ const nav: NavItem[] = [
       { label: "Diagnostic et stratégie marketing", href: "/diagnostic-marketing" },
       { label: "Diagnostic de site internet", href: "/diagnostic-site-internet" },
       { label: "Création de sites internet", href: "/sites-internet" },
-      { label: "Accompagnement marketing sur mesure", href: "/diagnostic-marketing#accompagnement-sur-mesure" },
+      { label: "Accompagnement marketing", href: "/accompagnement-marketing" },
     ],
+    featured: {
+      label: "Nos packs phares",
+      links: [
+        { label: "Pack Web Performance", href: "/#pack-web-performance" },
+        { label: "Pack Business Growth", href: "/#pack-business-growth" },
+      ],
+    },
   },
-  { label: "Nos offres", href: "/offres" },
   { label: "Notre méthode", href: "/#methode" },
   { label: "À propos", href: "/a-propos" },
   { label: "Contact", href: "/contact" },
@@ -44,7 +56,9 @@ export const site = {
     { label: "Diagnostic et stratégie marketing", href: "/diagnostic-marketing" },
     { label: "Diagnostic de site internet", href: "/diagnostic-site-internet" },
     { label: "Création de sites internet", href: "/sites-internet" },
-    { label: "Accompagnement marketing sur mesure", href: "/diagnostic-marketing#accompagnement-sur-mesure" },
+    { label: "Accompagnement marketing", href: "/accompagnement-marketing" },
+    { label: "Pack Web Performance", href: "/#pack-web-performance" },
+    { label: "Pack Business Growth", href: "/#pack-business-growth" },
   ],
   footerLegal: [
     { label: "Mentions légales", href: "/mentions-legales" },
