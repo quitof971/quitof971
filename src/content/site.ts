@@ -27,6 +27,7 @@ const nav: NavItem[] = [
   },
   { label: "Notre méthode", href: "/#methode" },
   { label: "À propos", href: "/a-propos" },
+  { label: "FAQ", href: "/faq" },
   { label: "Contact", href: "/contact" },
 ];
 

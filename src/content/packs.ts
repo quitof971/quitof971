@@ -3,17 +3,20 @@ import { contactHref } from "@/lib/contact";
 /**
  * Nos packs phares : une prestation initiale (investissement ponctuel) associée
  * à un accompagnement mensuel personnalisé. Aucun tarif n'est affiché : le prix
- * final est établi sur devis. La remise de 20 % s'applique par rapport au tarif
- * cumulé des prestations équivalentes souscrites individuellement.
+ * final est établi sur devis. La remise de 20 % porte sur les honoraires de
+ * Cyber Attract, par rapport au cumul des prestations équivalentes souscrites
+ * séparément.
  */
 export type Pack = {
   id: string;
   name: string;
   signature: string;
-  presentation: string;
-  initial: { description: string; items: string[] };
-  monthly: { title: string; description: string; items: string[] };
-  quoteNote: string;
+  /** Short list displayed by default on the card. */
+  included: string[];
+  initial: { items: string[] };
+  monthly: { title: string; items: string[] };
+  /** Sentence explaining that the exact scope is tailored (shown in the details). */
+  adaptation: string;
   cta: string;
   href: string;
 };
@@ -25,14 +28,19 @@ export const packsSection = {
   subtitle:
     "Des solutions complètes pour développer votre entreprise, optimiser vos performances et bénéficier de 20 % d'économies sur nos prestations.",
   discountLabel: "-20 %",
-  discountText: "Économisez 20 % en choisissant le pack complet.",
-  discountBasis:
-    "Remise de 20 % par rapport au tarif cumulé des prestations équivalentes souscrites individuellement, sur les prestations initiales comme sur l'accompagnement mensuel.",
-  quoteLabel: "Sur devis personnalisé",
+  discountMention: "20 % d'économies par rapport aux prestations souscrites séparément.",
+  discountScope:
+    "La remise de 20 % porte sur les honoraires de Cyber Attract, pour les prestations initiales comme pour l'accompagnement mensuel, par rapport au cumul des prestations équivalentes souscrites séparément. Elle ne s'applique pas aux budgets publicitaires, aux licences ni aux frais de prestataires externes. Les montants définitifs sont établis sur devis personnalisé.",
+  includedLabel: "Prestations incluses",
+  pricingLabel: "Tarification",
   initialLabel: "Investissement initial",
   initialKind: "Paiement ponctuel",
   monthlyLabel: "Abonnement mensuel",
   monthlyKind: "Paiement récurrent",
+  initialListTitle: "Prestations initiales",
+  quoteLabel: "Sur devis personnalisé",
+  more: "En savoir plus",
+  less: "Voir moins",
   footnote:
     "Nos prestations restent disponibles individuellement : vous pouvez les souscrire sans acheter de pack.",
 };
@@ -40,82 +48,75 @@ export const packsSection = {
 export const packs: Pack[] = [
   {
     id: "pack-web-performance",
-    name: "Pack Web Performance",
-    signature: "Créez, développez et optimisez votre présence digitale.",
-    presentation:
-      "Une solution complète destinée aux entreprises souhaitant créer ou refondre leur site internet tout en bénéficiant d'un accompagnement régulier pour développer leur visibilité et améliorer leurs performances digitales.",
+    name: "Web Performance",
+    signature: "Développez votre présence digitale et optimisez durablement vos performances.",
+    included: ["Diagnostic Web", "Création ou refonte de site internet", "Accompagnement Web sur mesure"],
     initial: {
-      description: "Paiement ponctuel correspondant au diagnostic Web et à la création du site internet.",
       items: [
         "Diagnostic Web",
-        "Analyse des objectifs et des besoins de l'entreprise",
+        "Analyse des besoins et des objectifs",
         "Création ou refonte du site internet",
         "Conception stratégique du site",
         "Optimisation de l'expérience utilisateur",
-        "Configuration des outils de suivi adaptés",
+        "Configuration des outils de suivi des performances",
       ],
     },
     monthly: {
-      title: "Accompagnement mensuel personnalisé",
-      description:
-        "Paiement récurrent correspondant à l'accompagnement personnalisé, au SEO, à l'analyse des données, à l'optimisation et à la maintenance du site.",
+      title: "Accompagnement mensuel sur mesure",
       items: [
         "Référencement naturel (SEO)",
-        "Analyse des données du site internet",
-        "Suivi du trafic et du comportement des utilisateurs",
-        "Analyse des conversions",
+        "Analyse des données",
+        "Analyse du trafic et du comportement des visiteurs",
+        "Suivi des conversions",
         "Optimisation continue du site internet",
-        "Amélioration des performances techniques",
-        "Maintenance et entretien du site internet",
-        "Reporting des performances",
-        "Ajustements selon les objectifs de l'entreprise",
+        "Maintenance et entretien",
+        "Suivi des performances techniques",
+        "Reporting et recommandations",
       ],
     },
-    quoteNote:
-      "Le prix final est déterminé sur devis en fonction du diagnostic sélectionné, de l'offre de création de site internet et du périmètre de l'accompagnement.",
-    cta: "Personnaliser mon pack Web Performance",
+    adaptation:
+      "Le contenu exact de l'accompagnement est adapté aux besoins et aux objectifs du client.",
+    cta: "Personnaliser mon pack",
     href: contactHref("Pack Web Performance"),
   },
   {
     id: "pack-business-growth",
-    name: "Pack Business Growth",
-    signature: "De l'analyse stratégique au développement de votre entreprise.",
-    presentation:
-      "Une solution complète destinée aux entreprises souhaitant améliorer leurs performances marketing et commerciales grâce à une stratégie personnalisée, fondée sur une analyse approfondie de leur activité et de leur environnement.",
+    name: "Business Growth",
+    signature: "Transformez votre stratégie marketing en un véritable levier de développement.",
+    included: [
+      "Diagnostic marketing stratégique",
+      "Stratégie marketing personnalisée",
+      "Accompagnement marketing sur mesure",
+    ],
     initial: {
-      description:
-        "Paiement ponctuel correspondant au diagnostic marketing stratégique et à la construction de la stratégie personnalisée.",
       items: [
         "Diagnostic marketing stratégique",
         "Analyse de l'entreprise et de son environnement",
-        "Analyse des objectifs commerciaux et marketing",
         "Identification des forces et des faiblesses",
         "Identification des opportunités de développement",
-        "Analyse concurrentielle",
+        "Analyse des écarts entre la situation actuelle et les objectifs",
+        "Comparaison et sélection des solutions stratégiques",
         "Construction de la stratégie marketing personnalisée",
-        "Définition du plan d'action",
-        "Sélection des indicateurs de performance",
+        "Élaboration du plan d'action",
+        "Définition des indicateurs de performance",
       ],
     },
     monthly: {
       title: "Accompagnement marketing mensuel sur mesure",
-      description:
-        "Paiement récurrent correspondant au déploiement, au suivi et à l'optimisation de la stratégie marketing.",
       items: [
-        "Déploiement de la stratégie marketing validée",
+        "Déploiement de la stratégie marketing",
         "Mise en œuvre des actions prioritaires",
+        "Analyse des données et des KPI",
         "Suivi des objectifs",
-        "Analyse des données marketing",
-        "Suivi des KPI",
+        "Optimisation des actions marketing",
+        "Ajustement de la stratégie",
         "Reporting des performances",
-        "Optimisation continue des actions",
-        "Ajustement de la stratégie selon les résultats",
         "Identification de nouvelles opportunités de développement",
       ],
     },
-    quoteNote:
-      "Le périmètre du diagnostic correspond au niveau choisi parmi nos offres de diagnostic marketing. Les leviers mobilisés sont sélectionnés selon les résultats du diagnostic, et non imposés. Le montant final est établi sur devis personnalisé.",
-    cta: "Personnaliser mon pack Business Growth",
+    adaptation:
+      "Les actions marketing sont sélectionnées en fonction des résultats du diagnostic, des objectifs, des ressources et du budget de l'entreprise. Les leviers marketing ne sont pas systématiquement inclus dans chaque accompagnement.",
+    cta: "Personnaliser mon pack",
     href: contactHref("Pack Business Growth"),
   },
 ];

@@ -130,31 +130,3 @@ export const websiteProcess: WebsiteProcessStep[] = [
     text: "Mettre le site en ligne et vous accompagner dans son évolution.",
   },
 ];
-
-export type WebsiteFaqItem = {
-  question: string;
-  answer: string;
-};
-
-export const websiteFaqItems: WebsiteFaqItem[] = [
-  {
-    question: "Combien de temps faut-il pour créer un site internet ?",
-    answer:
-      "Le délai dépend de la taille du projet, des fonctionnalités souhaitées et de la disponibilité des contenus. Un calendrier précis est communiqué après l'analyse de vos besoins.",
-  },
-  {
-    question: "Quel est le tarif d'un site internet ?",
-    answer:
-      "Nos offres débutent à 490 € pour une landing page, 990 € pour un site vitrine et 1 690 € pour un site stratégique. Le tarif final dépend du nombre de pages, des fonctionnalités et du niveau de personnalisation : les fonctionnalités spécifiques et les projets complexes font l'objet d'un devis personnalisé.",
-  },
-  {
-    question: "Puis-je faire modifier mon site après sa mise en ligne ?",
-    answer:
-      "Oui. Selon vos besoins, nous pouvons vous former à la mise à jour de certains contenus ou prendre en charge les modifications pour vous.",
-  },
-  {
-    question: "Qui s'occupe de l'hébergement et de la maintenance de mon site ?",
-    answer:
-      "L'hébergement et la maintenance peuvent être pris en charge par nos soins ou laissés à votre convenance, selon ce qui est défini ensemble au moment du projet.",
-  },
-];

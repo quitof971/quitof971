@@ -14,19 +14,17 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
-import { Accordion } from "@/components/ui/Accordion";
 import { OfferCardsGrid } from "@/components/ui/OfferCardsGrid";
 import { ProcessSteps } from "@/components/ui/ProcessSteps";
 import { WebsiteHero } from "@/components/sites-internet/WebsiteHero";
 import {
-  websiteFaqItems,
   websiteOffers,
   websiteProcess,
   websiteQuoteNote,
   websiteStrengths,
 } from "@/content/websites";
 import { contactHref } from "@/lib/contact";
-import { breadcrumbJsonLd, serviceJsonLd, faqJsonLd } from "@/lib/jsonld";
+import { breadcrumbJsonLd, serviceJsonLd } from "@/lib/jsonld";
 
 const title = "Création de sites internet professionnels";
 const description =
@@ -60,7 +58,6 @@ export default function SitesInternetPage() {
               description,
               url: "/sites-internet",
             }),
-            faqJsonLd(websiteFaqItems),
           ]),
         }}
       />
@@ -138,16 +135,6 @@ export default function SitesInternetPage() {
         </Container>
       </section>
 
-      {/* FAQ */}
-      <section className="bg-white py-20 sm:py-28">
-        <Container>
-          <SectionHeading eyebrow="Questions fréquentes" title="Ce que l'on nous demande le plus souvent." />
-          <div className="mt-10 max-w-3xl">
-            <Accordion items={websiteFaqItems} />
-          </div>
-        </Container>
-      </section>
-
       {/* Contact */}
       <section className="relative overflow-hidden bg-dark py-20 text-white sm:py-28">
         <div
@@ -178,6 +165,13 @@ export default function SitesInternetPage() {
               className="font-medium text-white underline underline-offset-2 hover:text-white/80"
             >
               Découvrez nos diagnostics marketing
+            </Link>
+            . Une question ?{" "}
+            <Link
+              href="/faq#faq-web"
+              className="font-medium text-white underline underline-offset-2 hover:text-white/80"
+            >
+              Consultez notre FAQ
             </Link>
             .
           </p>

@@ -10,6 +10,7 @@ const routes = [
   "/diagnostic-site-internet",
   "/accompagnement-marketing",
   "/a-propos",
+  "/faq",
   "/contact",
   "/mentions-legales",
   "/politique-confidentialite",
