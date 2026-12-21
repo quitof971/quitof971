@@ -60,3 +60,4 @@ blockquote{border-left:3px solid #111;margin:12px 0;padding-left:14px}
 @media(max-width:900px){.menu summary{display:block}.menu:not([open]) nav{display:none}.menu nav{flex-direction:column;align-items:flex-start}.dd-menu{position:static;display:flex;border:0;padding-left:14px}.two,.prod-page{grid-template-columns:1fr}.cta-head{order:3;width:100%;text-align:center}}
 
 @media(max-width:900px){.logo{width:36px}.brand small{display:none}.top{padding:8px 14px}.cta-head{position:fixed;left:0;right:0;bottom:0;width:auto;order:0;border-radius:0;padding:15px;font-size:16px;z-index:25}body{padding-bottom:58px}#consent{bottom:58px}}
+.pimg{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--stone)}

@@ -32,7 +32,7 @@ const items = media.items.filter(i => i.published !== false && i.audiences.inclu
 const dims = (i) => manifest[i.file] || {};
 function img(i, sizes = '(max-width:760px) 90vw, 480px', eager = false) {
   const m = dims(i), ws = m.widths || [], p = `/media/photos/${i.file}`, set = (e) => ws.map(w => `${p}-${w}.${e} ${w}w`).join(', '), big = ws[ws.length - 1];
-  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="${p}-${big}.webp" width="${m.width}" height="${m.height}" alt="${esc(i.alt)}" ${eager ? '' : 'loading="lazy" decoding="async"'}></picture>`;
+  return `<picture>${m.avif === false ? '' : `<source type="image/avif" srcset="${set('avif')}" sizes="${sizes}">`}<source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img src="${p}-${big}.webp" width="${m.width}" height="${m.height}" alt="${esc(i.alt)}" ${eager ? '' : 'loading="lazy" decoding="async"'}></picture>`;
 }
 function video(i) {
   const m = dims(i), v = `/media/videos/${i.file}`; // pas d'autoplay, commandes natives, chargement différé
@@ -68,7 +68,7 @@ const sellable = (p) => site.shop?.enabled === true && p.sellOnline === true && 
 const fam = (id) => (products.families.find(f => f.id === id) || {}).name || '';
 const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
 const card = p => `<article class="prod"><span class="badge">${esc(fam(p.family))}</span><h3><a href="${base}nos-produits/${esc(p.id)}/">${esc(p.name)}</a></h3>
-  ${p.images?.length ? '' : '<div class="noimg" role="img" aria-label="Photographie à venir">Photo à venir</div>'}<p>${esc(p.description)}</p>
+  ${p.images?.length ? `<img class="pimg" src="/media/photos/${esc(p.images[0])}-480.webp" alt="${esc(p.name)}" loading="lazy">` : '<div class="noimg" role="img" aria-label="Photographie à venir">Photo à venir</div>'}<p>${esc(p.description)}</p>
   <dl>${aud === 'b2b' ? row('Réf.', p.reference) + row('Norme', p.standard) + row('Conditionnement', p.packaging) + row('Pierre', p.stone) + row('Dimensions', p.dimensions) + row('Finitions', (p.finishes || []).join(', ')) : row('Conditionnement', p.packaging)}</dl>
   ${p.price != null ? `<p class="price">${esc(p.price)} €</p>` : ''}
   <p class="actions"><a class="btn ghost" href="${base}nos-produits/${esc(p.id)}/">Voir la fiche</a>${sellable(p) ? `<button class="btn" data-add="${esc(p.id)}">Ajouter au panier</button>` : `<a class="btn" href="${base}vos-projets/?produit=${encodeURIComponent(p.name)}" data-track="cta_devis">Demander un devis</a>`}</p></article>`;
@@ -82,12 +82,12 @@ if (cat) {
   const hasPrice = published.some(p => p.price != null);
   bar.innerHTML = `<label>Recherche<input type="search" name="q" placeholder="Mot-clé"></label>
     <label>Catégorie<select name="category"><option value="">Toutes</option>${products.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
-    ${sel('stone', 'Type de pierre', uniq('stone'))}${sel('usage', 'Usage', uniq('applications'))}${sel('finish', 'Finition', uniq('finishes'))}${sel('dim', 'Dimensions', uniq('dimensions'))}
+    ${sel('sub', 'Sous-catégorie', [...new Set(products.categories.flatMap(c => (c.sub || []).filter(x => x.validated).map(x => x.name)))])}${sel('stone', 'Type de pierre', uniq('stone'))}${sel('usage', 'Usage', uniq('applications'))}${sel('finish', 'Finition', uniq('finishes'))}${sel('dim', 'Dimensions', uniq('dimensions'))}
     ${hasPrice ? '<label>Prix max (€)<input type="number" name="pmax" min="0"></label>' : ''}
     <label>Tri<select name="sort"><option value="">Pertinence</option><option value="name">Nom A→Z</option>${hasPrice ? '<option value="pa">Prix croissant</option><option value="pd">Prix décroissant</option>' : ''}</select></label>`;
   const draw = () => {
     const f = Object.fromEntries(new FormData(bar)); const q = (f.q || '').toLowerCase();
-    let l = published.filter(p => (!f.category || p.category === f.category) && (!f.stone || p.stone === f.stone) && (!f.finish || (p.finishes || []).includes(f.finish)) && (!f.usage || (p.applications || []).includes(f.usage)) && (!f.dim || p.dimensions === f.dim) && (!f.pmax || (p.price != null && p.price <= +f.pmax)) &&
+    let l = published.filter(p => (!f.category || p.category === f.category) && (!f.sub || p.subcategory === f.sub) && (!f.stone || p.stone === f.stone) && (!f.finish || (p.finishes || []).includes(f.finish)) && (!f.usage || (p.applications || []).includes(f.usage)) && (!f.dim || p.dimensions === f.dim) && (!f.pmax || (p.price != null && p.price <= +f.pmax)) &&
       (!q || [p.name, p.reference, p.description, ...(p.applications || [])].join(' ').toLowerCase().includes(q)));
     if (f.sort === 'name') l.sort((a, b) => a.name.localeCompare(b.name, 'fr')); if (f.sort === 'pa') l.sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9)); if (f.sort === 'pd') l.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
     const groups = products.categories.filter(c => l.some(p => p.category === c.id));

@@ -13,6 +13,12 @@
 - Pas de marbre : aucune mention. Pierre de Castries = matière première principale (indiqué par le client).
 - Dimanche : horaire non renseigné.
 
+## Administration — à faire côté hébergement / client
+- Hostinger : relever `upload_max_filesize` / `post_max_size` (vidéos), vérifier l'extension GD (WebP/AVIF) et les droits d'écriture de `public/data/`, `public/media/`, `storage/`.
+- Vidéos : préparer en MP4 H.264 + une affiche (image extraite) avant envoi ; photos couleur-critiques : traiter avec `scripts/optimize-media.py`.
+- Valider les sous-catégories réellement proposées (onglet Catégories) ; marquer les produits phares ; saisir prix/stock avant toute vente.
+- Pas de suppression de produits/médias depuis l'admin (volontaire) : brouillon / non publié.
+
 ## Sécurité / données (dépôt PUBLIC)
 - Le dépôt GitHub est public : ne jamais y déposer le diagnostic financier, les données des anciens clients, `storage/`, `config.local.php`, mots de passe ou clés. `.gitignore` protège `storage/`, `*.sqlite`, `*.csv`, `.env`.
 - Configurer sur l'hébergement `storage/config.local.php` (modèle : `config.example.php`) : mot de passe admin (hash), e-mails, mail/SMTP, webhook CRM.

@@ -37,7 +37,11 @@ Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `
 | 23 | Éco-responsabilité | 🟠 | 1 phrase prudente ; engagements à confirmer ⏳ |
 | 24 | Médias optimisés (WebP/AVIF/MP4, originaux, miniatures, lazy) | ✅ | |
 | 26 | CRM (prospects, statut, prochaine action, relances) | 🟠 | contacts + devis + statuts + prochaine action ✅ ; commandes, historique complet, rappels automatiques ❌ |
-| 27 | Administration | 🟠 | connexion, CSRF, devis/CRM, pièces jointes, export CSV, éditeur JSON validé + sauvegardes ✅ (testés par requêtes) ; **téléversement de photos/vidéos, commandes, comptes pros ❌** ; éditeur JSON technique (pas de formulaires) |
+| 27 | Administration : devis/CRM, pièces jointes, export CSV | ✅ | testé |
+| 27 | Administration : produits (formulaire complet §13), catégories, sous-catégories validables, statuts brouillon/publié, produits phares | ✅ | testé : validations (prix/stock, sous-catégorie non validée, catégorie), aucune suppression (archivage), effets vérifiés sur catalogue, filtres, fiche, accueil |
+| 27 | Administration : médias (téléversement photo/vidéo, traitement, publication, audiences, emplacements) | ✅ | testé : traitement WebP, original conservé, médias non publiés par défaut, faux JPG/MP4 refusés, alt obligatoire. **Limites** : AVIF seulement si GD le permet (absent ici) ; profil couleur ICC non conservé par GD (avertissement affiché ; `optimize-media.py` pour la fidélité maximale) ; vidéos : MP4 H.264 déjà converti + affiche fournie (pas de ffmpeg sur mutualisé) ; limite d'envoi PHP à relever sur l'hébergement ; pas de suppression de fichiers |
+| 27 | Administration : coordonnées, horaires, livraison, légal, GA4, activation boutique protégée, contenus, avis authentifiés | ✅ | testé (validations e-mail, GA4, confirmations obligatoires) |
+| 27 | Administration : commandes, clients/comptes professionnels, multi-utilisateurs | ❌ | un seul administrateur ; commandes/comptes pros liés au chantier « Commander » |
 | 27 | Brouillon / publié | ✅ | `status` produit, géré à l'affichage et au sitemap |
 | 28 | Responsive, accessibilité | 🟠 | mobile ✅ ; contrastes/clavier non audités ; tablette non testée |
 | 29 | SEO technique | 🟡 | titres, descriptions, canoniques, JSON-LD (LocalBusiness, Product), sitemap, robots : générés ; non validés par outil externe ; mots-clés ⏳ |
@@ -53,4 +57,5 @@ Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `
 - Le filtre « Dimensions » / « Finition » sera vide tant que les produits n'en ont pas.
 - Polices web (Playfair Display) non embarquées : repli Georgia.
 - Le panier n'est pas testé de bout en bout (aucun produit vendable par conception).
+- Le mot de passe administrateur est unique (pas de rôles) ; pas de double authentification.
 - Les anciens fichiers statiques `/pro/` et `/devis/` ont été supprimés (remplacés).
