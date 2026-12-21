@@ -14,3 +14,11 @@ php -S localhost:8123 -t public scripts/dev-router.php
 ```
 Commande en ligne : `storage/config.local.php` → `payment_mode` = `off` (défaut) | `test` (paiement simulé) | `live` (réservé à un futur prestataire validé). Voir `config.example.php`.
 Boutique et paiement désactivés (`public/data/site.json` → `shop.enabled=false`) : tout passe par devis.
+
+## Outils
+```bash
+node scripts/build.mjs                 # régénère les pages statiques et public/data/_layout.json (gabarit partagé avec les fiches produit)
+php scripts/check-hosting.php          # diagnostic de compatibilité hébergement (aussi dans l'admin : « Diagnostic hébergement »)
+php scripts/cron-expire.php            # à planifier (cron) : expire les commandes non payées et restitue le stock
+```
+Prévisualisation locale : `php -S localhost:8123 -t public scripts/dev-router.php`. Les captures de contrôle (ordinateur + mobile) se régénèrent localement dans `previsualisation/` (dossier ignoré par git).

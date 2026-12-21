@@ -17,9 +17,13 @@
 1. Choisir le prestataire de paiement (non imposé) et développer son adaptateur : session de paiement hébergée + traduction de ses notifications vers `api/payment-webhook.php` ; passer en `payment_mode=live` **seulement après** validation.
 2. Fournir : prix TTC, stocks, taux de TVA, montant minimum de livraison, tarifs par département, retrait atelier oui/non, délais, produits volumineux (case « transport à chiffrer »).
 3. Rédiger et faire valider CGV, conditions B2B, livraison, retours, rétractation (produits sur mesure), confidentialité.
-4. Tester l'envoi d'e-mails réels (confirmation de commande), prévoir la réinitialisation de mot de passe.
+4. Tester l'envoi d'e-mails réels (commande, paiement, mot de passe, devis) : renseigner `mail_enabled`, `mail_from`, `notify_email`, `base_url` dans `storage/config.local.php` puis contrôler l'onglet admin « E-mails » (le statut n'est « envoyé » que si le serveur accepte le message) ; prévoir un SMTP si `mail()` est filtré.
 5. Activer la boutique (Paramètres) : exige une confirmation explicite. Tant que `payment_mode` n'est ni `test` ni `live` dans `storage/config.local.php`, aucune commande n'est possible même boutique « activée ».
-- À arbitrer : tarifs professionnels / remises (structure à concevoir avec le client), variantes produits, poids/volume/distance pour la livraison.
+- À arbitrer : tarifs professionnels / remises (structure à concevoir avec le client).
+- **Variantes** (développées) : lister avec le client, produit par produit, les dimensions / finitions / pierres / unités de vente réelles + prix TTC, stock, poids, volume (onglet Produits → « Variantes »).
+- **Livraison poids / volume / distance** (développée, vide) : fournir les tranches (poids max, volume max, distance max) et leur prix TTC par département, la distance atelier → département, les produits lourds/volumineux.
+- Durée de réservation du stock avant paiement : 60 min par défaut — à valider (Paramètres).
+- Créer sur l'hébergement la tâche planifiée `php scripts/cron-expire.php` (toutes les 15 min).
 
 ## Administration — à faire côté hébergement / client
 - Hostinger : relever `upload_max_filesize` / `post_max_size` (vidéos), vérifier l'extension GD (WebP/AVIF) et les droits d'écriture de `public/data/`, `public/media/`, `storage/`.
@@ -50,11 +54,18 @@
 - Vidéos : sons non vérifiés ; pas de lecture automatique. Sous-titres/transcription à prévoir (accessibilité).
 
 ## À fournir par le client
-- Endpoint serveur pour les devis (l'e-mail `atelierfarrusseng@outlook.fr` est configuré : le formulaire ouvre pour l'instant le client mail, sans envoi serveur).
 - Textes commerciaux définitifs, avis clients, délais, conditions commerciales, produits phares, prix, stocks, délais.
-- Protéger `/admin/` (authentification côté hébergement) avant mise en ligne ; l'admin actuel est hors ligne (export JSON).
+- `/admin/` est protégé par mot de passe (hash dans `storage/config.local.php`), CSRF et limitation de débit ; ajouter une restriction réseau / 2FA côté hébergement si possible avant mise en ligne.
 
 ## Technique
-- Aucun panier / paiement : tout produit sans prix affiche « Demander un devis » ; la logique d'achat actif existe seulement si `price` est renseigné.
-- `Commander` (produit avec prix) n'est relié à aucun paiement : à brancher.
+- Tout produit sans prix, stock ou autorisation de vente affiche « Demander un devis » ; l'achat actif exige boutique activée + `payment_mode` test/live + produit (ou variante) avec prix TTC et stock.
+- Paiement : aucun prestataire choisi ; simulation `payment_mode=test` uniquement. Prestataire et adaptateur à choisir **lors de la finalisation** (décision client), `live` jamais avant validation.
+- Après modification de l'en-tête, du pied de page ou des pages : `node scripts/build.mjs` (régénère aussi `public/data/_layout.json`).
+- Hostinger : relancer le diagnostic (admin → « Diagnostic hébergement » ou `php scripts/check-hosting.php`) sur la préproduction ; vérifier que `storage/` est **hors** du dossier public (sinon définir `AF_STORAGE`).
 - Le projet « existant » mentionné dans le brief n'existait pas dans le dépôt (seul un README) : la structure du site a été créée ici.
+
+## Mise en service analytique et SEO (à faire avec le client)
+- **GA4** : créer la propriété, saisir `G-XXXXXXXX` (Paramètres) — rien n'est chargé sans consentement ; ne jamais envoyer de donnée personnelle ; marquer `generate_lead` comme conversion.
+- **Search Console** : ajouter la propriété du domaine final, copier le nom du fichier `googleXXXX.html` dans Paramètres (ou valider par DNS), puis soumettre `/sitemap.xml`. Ne pas le faire sur le domaine actuel avant la bascule autorisée.
+- Valider les mots-clés locaux (titre/description des accueils), la liste des zones commerciales (`areaServed`) et ajouter les coordonnées GPS / fiche Google Business uniquement si fournies.
+- Redirections 301 des anciennes URL Jimdo : inventaire impossible tant que l'ancien site est protégé ; à compléter dans `public/.htaccess`.

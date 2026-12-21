@@ -6,3 +6,6 @@ config.local.php
 .env
 *.csv
 clients-*/
+
+# captures de prévisualisation (régénérables, non versionnées)
+/previsualisation/

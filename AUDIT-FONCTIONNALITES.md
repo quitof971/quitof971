@@ -1,4 +1,4 @@
-# Audit des fonctionnalités — état au 2026-12-21
+# Audit des fonctionnalités — état au 2026-12-21 (mis à jour après la passe « variantes, livraison, e-mails, design »)
 
 Légende : ✅ terminée et testée · 🟡 développée, non testée · 🟠 partielle · ❌ non développée · ⏳ en attente de données · 🔒 bloquée techniquement.
 Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `curl` contre `php -S` (PHP 8.3 + SQLite). Aucun test sur Hostinger.
@@ -26,16 +26,24 @@ Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `
 | 13 | Panier / vente directe | 🟡 | panier local actif **seulement** si boutique activée + prix + stock ; non testé avec produit vendable ; aucun produit n'est vendable |
 | 14 | Page Nos services | ✅ | liste du §14, pierre de Castries, pas de marbre |
 | 15 | Commander B2C : panier, quantités, suppression, récapitulatif TTC, coordonnées, adresses, retrait/livraison, frais, confirmation, e-mail, suivi, sans compte obligatoire | ✅ (mode TEST) | testé navigateur + API : totaux **recalculés par le serveur** (prix, stock, frais ; client jamais cru), total attendu falsifié refusé (409), acceptation explicite du total et des frais, stock réservé/restitué, référence + jeton de suivi. **E-mail de confirmation : 🟡** (désactivé tant que `mail_enabled` non testé sur l'hébergement) |
-| 15 | Variantes de produit | ❌ | non développées |
+| 15 | Variantes de produit (dimensions, finitions, pierre, unité de vente) | ✅ | modèle `variants` (prix, stock, poids, volume, référence par variante), formulaire admin validé (id unique, valeurs numériques, jamais de valeur devinée), choix sur la fiche, panier/commande/stock **par variante**, réservation et restitution testées (API + navigateur). Aucune variante n'est saisie : à renseigner avec le client |
+| 15 | Réinitialisation sécurisée du mot de passe | ✅ | jeton aléatoire à usage unique (seul le hash est stocké), validité 1 h, réponse identique que le compte existe ou non, limitation de débit, anciennes sessions invalidées, ancien mot de passe refusé ; **503 honnête si l'e-mail n'est pas configuré**. Testé API + interface |
+| 15 | Réservations de stock : abandon, expiration, échec de paiement | ✅ | réservation limitée (60 min par défaut, réglable 5 min – 7 j) ; statut « expirée » + stock restitué **une seule fois** ; échec de paiement : réservation conservée jusqu'à expiration ; paiement tardif : nouvelle réservation, sinon statut « paiement reçu — stock indisponible » + alerte atelier ; commande payée jamais expirée. Déclenchement à chaque visite de commande/suivi/admin + `scripts/cron-expire.php` (tâche planifiée à créer) |
+| 9–22 | **Deux expériences réellement distinctes** (contenus, argumentaires, parcours) | ✅ | accueils différents (B2C : « Que cherchez-vous ? », étapes simples, catégories ; B2B : « Travailler avec l'atelier » — chiffrage sur plans, catalogue pro, compte pro —, capacités, « pour un chiffrage efficace »), Nos offres / Services / Vos projets (aside et pièces utiles adaptés) / Commander / Qui sommes-nous / Réalisations / Pourquoi nous choisir différenciés. Aucun fait nouveau inventé : textes bâtis sur les contenus fournis par le client |
+| 28 | Design : logo fondu dans le bandeau, bandeaux d'appel, cartes de parcours, étapes, fiches et catalogue, formulaire en deux colonnes | ✅ | contrôlé par captures (22 pages × ordinateur + mobile, 0 débordement horizontal, 0 erreur JS). Charte conservée : noir / blanc / pierre, titres serif |
+| 13 | Fiche produit : en-tête/pied identiques au site (gabarit partagé `data/_layout.json`), options, fil d'Ariane, JSON-LD Product (offres seulement si vendable) + BreadcrumbList | ✅ | |
+| 29 | SEO local : titres/descriptions par espace, `areaServed` (zones commerciales déclarées), fil d'Ariane, Open Graph, fichier de vérification Search Console (`gsc.php`, nom saisi en admin) | 🟡 | généré et vérifié localement ; **validateurs externes non passés** (Rich Results, Search Console) |
+| 30 | GA4 : événements sans donnée personnelle (`generate_lead`, `add_to_cart`, `cta_devis`…), après consentement | 🟡 | identifiant GA4 non fourni ; rien n'est chargé tant qu'il est vide ; `purchase` volontairement **non émis** en mode test |
+| 33 | Compatibilité Hostinger : diagnostic admin + `scripts/check-hosting.php` (PHP, extensions, GD WebP/AVIF, droits, stockage hors racine web, limites d'upload, e-mail, HTTPS, .htaccess) | 🟡 | contrôles écrits et exécutés **ici seulement** ; à relancer sur la préproduction Hostinger |
 | 15 | Paiement sécurisé | 🟠 | **aucun prestataire choisi** : paiement SIMULÉ (`payment_mode=test`, bandeau « MODE TEST », statut « payée (TEST) », jamais confondu avec « payée ») ; réception de notifications prestataire générique (HMAC-SHA256, montant vérifié, idempotence) testée avec un faux prestataire ; **aucun adaptateur réel (Stripe, Mollie, PayPlug…) ni page de paiement hébergée**. Aucune donnée bancaire n'est jamais manipulée |
 | 15 | Espace client facultatif | ✅ | inscription, connexion (sessions, mots de passe hachés), historique, renouvellement ; limites : e-mail de compte non vérifié donc seules les commandes passées connecté sont rattachées ; pas de réinitialisation de mot de passe ❌ |
 | 16 | Commander B2B : société, SIRET, TVA, responsable, chantier, bon de commande + plans joints, prix HT/TTC, historique, renouvellement | ✅ (mode TEST) | testé ; HT affiché seulement si le taux de TVA est renseigné (prix = TTC) |
 | 16 | Comptes professionnels avec validation | ✅ | inscription « en attente », connexion refusée, activation en administration |
 | 16 | Tarifs / remises professionnels | ⏳ | structure non inventée ; aucun tarif pro n'existe ; à définir avec le client |
-| 17 | Livraison configurable | 🟠 | **appliquée** : montant minimum, retrait (si autorisé), tarifs par zone (départements), transport volumineux « à chiffrer » sans paiement, zone non desservie → devis, refus si non configuré. **Non gérés : poids, volume, distance** ; valeurs ⏳ |
+| 17 | Livraison configurable | ✅ | minimum de commande, retrait, grille par département avec **poids max, volume max, distance max** (table département → km) ; première ligne correspondante appliquée ; donnée manquante (poids/volume du produit, distance du département) ⇒ « devis transport », jamais de tarif ni de donnée inventés ; produits volumineux ⇒ devis. Testé (7 cas API). **Aucun tarif saisi** : à fournir par le client. Distance = table saisie à la main (pas de géocodage) |
 | 15–17 | Administration des commandes | ✅ | liste, détail, pièces jointes, statuts + historique, annulation avec restitution du stock, « payée » interdit sans confirmation prestataire, validation des comptes |
 | 18 | Devis B2C/B2B réel : base, référence unique, fichiers, anti-spam | ✅ | testé : enregistrement, référence, refus de fichier déguisé, consentement requis, SIRET, limite 5/h, honeypot, aucune fausse confirmation si le serveur échoue |
-| 18 | Confirmation prospect / notification atelier par e-mail | 🟡 | code prêt, désactivé (`mail_enabled=false`) ; état tracé en base ; **à tester sur l'hébergement** |
+| 18 | E-mails transactionnels (devis, confirmation, paiement, échec, expiration, statut, activation compte, mot de passe, alerte atelier) | 🟡 | **journal réel** `mail_outbox` (onglet admin « E-mails ») : statut « envoyé » seulement si le serveur accepte le message, « non configuré » sinon ; transport `log` pour le développement. Testé en `log` (contenu, déclenchement, traçabilité). **Envoi réel à tester sur l'hébergement** (`mail_enabled`, `base_url`) |
 | 18 | Transmission CRM | 🟡 | webhook signé HMAC si configuré (non testé) ; export CSV ✅ |
 | 18 | Protection anti-malware (antivirus) | 🟠 | liste blanche extension + MIME réel + noms aléatoires + stockage privé ; pas d'analyse antivirus |
 | 19 | Réalisations dynamiques, filtres | 🟠 | galerie JSON + filtres ✅ ; fiches détaillées par réalisation ❌ |
@@ -62,8 +70,14 @@ Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `
 - Aucune photo produit (« Photo à venir »).
 - Le filtre « Dimensions » / « Finition » sera vide tant que les produits n'en ont pas.
 - Polices web (Playfair Display) non embarquées : repli Georgia.
-- Le panier n'est pas testé de bout en bout (aucun produit vendable par conception).
+- Le panier, les variantes et la commande ont été testés de bout en bout en mode TEST avec des données **temporaires** (rétablies ensuite) : aucun produit n'est vendable en l'état du dépôt, par conception.
 - Stock : stocké dans `products.json` (verrou de fichier lors des commandes) ; une édition d'admin simultanée d'un produit pourrait écraser une réservation de stock (risque faible, à surveiller).
 - La configuration PHP peut être mise en cache quelques secondes (opcache) après modification.
 - Le mot de passe administrateur est unique (pas de rôles) ; pas de double authentification.
 - Les anciens fichiers statiques `/pro/` et `/devis/` ont été supprimés (remplacés).
+- Tablette (768–1024 px) non contrôlée visuellement ; audit d'accessibilité (contrastes, clavier, lecteur d'écran) non réalisé : seuls un `h1` unique et les `alt` d'images sont vérifiés automatiquement.
+- Distance de livraison : table département → km saisie manuellement (aucun géocodage ni service externe).
+- Les gabarits d'e-mails sont du texte brut ; pas de HTML ni de pièce jointe (facture, bon de commande).
+- `public/data/_layout.json` est généré par `scripts/build.mjs` : relancer `node scripts/build.mjs` après toute modification de l'en-tête, du pied de page ou des pages statiques.
+- Pages statiques : les zones commerciales du JSON-LD sont lues dans `site.json` **au moment du build**.
+- Hostinger, envoi d'e-mails réels, GA4 réel, génération AVIF, prestataire de paiement : non testés.

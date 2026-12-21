@@ -7,6 +7,7 @@ return [
   'notify_email'        => '',          // adresse de l'atelier qui reçoit les notifications
   'mail_from'           => '',          // expéditeur (domaine du site pour éviter le spam)
   'mail_enabled'        => false,       // true seulement après test réel de mail() / SMTP sur l'hébergement
+  'mail_transport'      => 'mail',      // 'mail' (défaut) | 'log' = DÉVELOPPEMENT : écrit des .eml dans storage/mail-dev, rien n'est envoyé
   'payment_mode'        => 'off',       // off (défaut) | test (paiement SIMULÉ) | live (futur prestataire validé)
   'payment_webhook_secret' => '',       // secret HMAC des notifications du prestataire (mode live)
   'base_url'            => 'https://www.atelierfarrusseng.fr',

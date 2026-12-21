@@ -6,6 +6,8 @@ RewriteRule ^nos-produits/?$ /particuliers/nos-produits/ [R=301,L]
 # Fiches produits dynamiques
 RewriteRule ^(particuliers|professionnels)/nos-produits/([a-z0-9-]+)/?$ /produit.php?aud=$1&id=$2 [L,QSA]
 RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+# Vérification Google Search Console (fichier saisi dans l'administration)
+RewriteRule ^(google[a-z0-9]{8,40}\.html)$ /gsc.php?f=$1 [L]
 # Fichiers sensibles
 <FilesMatch "(^_|\.sqlite|config\.local\.php)">
   Require all denied

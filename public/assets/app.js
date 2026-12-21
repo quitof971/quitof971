@@ -39,12 +39,13 @@ function video(i) {
   return `<video controls playsinline preload="none" poster="${v}-poster.jpg" width="${m.width}" height="${m.height}" aria-label="${esc(i.alt)}"><source src="${v}.mp4" type="video/mp4">Votre navigateur ne lit pas cette vidéo.</video>`;
 }
 const full = (i) => i.type === 'video' ? video(i) : img(i, '92vw', true);
+const usedHere = new Set();
 $$('[data-feature]').forEach(el => {
-  const i = items.find(x => (x.featured || []).includes(el.dataset.feature)); if (!i) { el.remove(); return; }
+  const i = items.find(x => (x.featured || []).includes(el.dataset.feature)); if (!i) { el.remove(); return; } usedHere.add(i.id);
   el.innerHTML = i.type === 'video' ? video(i) : img(i, '(max-width:760px) 90vw, 560px', el.classList.contains('hero-media'));
 });
 $$('[data-gallery]').forEach(g => {
-  let list = items.filter(i => !g.dataset.category || i.category === g.dataset.category);
+  let list = items.filter(i => (!g.dataset.category || i.category === g.dataset.category) && (!g.hasAttribute('data-unique') || !usedHere.has(i.id))); // data-unique : n'affiche pas les visuels déjà mis en avant sur la page
   if (g.dataset.limit) list = list.slice(0, +g.dataset.limit);
   const draw = (cat) => { g.innerHTML = list.filter(i => !cat || i.category === cat).map(i => `<button class="card" data-id="${esc(i.id)}" aria-label="Agrandir : ${esc(i.title)}"><div class="${i.type === 'video' ? 'play' : ''}">${i.type === 'video' ? `<img src="/media/videos/${i.file}-thumb.webp" width="320" height="569" alt="${esc(i.alt)}" loading="lazy">` : img(i)}</div><span>${esc(i.title)}</span></button>`).join(''); };
   draw();
@@ -256,7 +257,7 @@ if (q) {
     btn.disabled = true; st.textContent = 'Envoi en cours…';
     try {
       const r = await fetch('/api/quote.php', { method: 'POST', body: new FormData(q) }); const d = await r.json().catch(() => ({}));
-      if (r.ok && d.ok && d.reference) { st.innerHTML = `<strong>Votre demande est enregistrée.</strong> Référence : ${esc(d.reference)}. ${d.confirmationEmail ? 'Un e-mail de confirmation vous a été envoyé.' : 'Conservez cette référence : l’atelier vous recontactera.'}`; q.reset(); track('quote_submit'); try { localStorage.removeItem('cart'); } catch (e) { } }
+      if (r.ok && d.ok && d.reference) { track('generate_lead', { profile: aud }); st.innerHTML = `<strong>Votre demande est enregistrée.</strong> Référence : ${esc(d.reference)}. ${d.confirmationEmail ? 'Un e-mail de confirmation vous a été envoyé.' : 'Conservez cette référence : l’atelier vous recontactera.'}`; q.reset(); track('quote_submit'); try { localStorage.removeItem('cart'); } catch (e) { } }
       else st.textContent = d.error || 'Votre demande n’a pas pu être enregistrée. Réessayez ou appelez l’atelier.';
     } catch (err) { st.textContent = 'Connexion impossible : votre demande n’a pas été enregistrée. Appelez l’atelier.'; }
     btn.disabled = false;
