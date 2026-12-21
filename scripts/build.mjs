@@ -39,7 +39,7 @@ ${ph(pro?'home-b2b':'home-b2c','hero-media')}</section>
 <p>${cta(aud)}</p>${ph('sur-mesure-photo','photo-slot')}</div></section>
 <section><h2>Nos réalisations</h2><div class="gallery" data-gallery data-limit="4" data-audience="${aud}"></div><p><a href="${A[aud].base}nos-realisations/">Toutes les réalisations →</a></p></section>`],
   'nos-produits/': ['Nos produits', 'Catalogue des produits de l’Atelier Farrusseng', `
-<h1>Nos produits</h1><section id="ouvrages"><h2>Ouvrages en pierre sur mesure</h2><div data-ouvrages data-base="${A[aud].base}"></div></section><div class="catalog" data-catalog data-audience="${aud}"><p class="muted">Chargement du catalogue…</p></div>`],
+<h1>Nos produits</h1><div class="catalog" data-catalog data-audience="${aud}"><p class="muted">Chargement du catalogue…</p></div>`],
   'nos-realisations/': ['Nos réalisations', 'Photographies et vidéos de réalisations', `
 <h1>Nos réalisations</h1><p class="muted">Première sélection de visuels — le portfolio s’enrichira au fil des projets.</p>
 <div class="filters" data-filters></div><div class="gallery" data-gallery data-audience="${aud}"></div>`],

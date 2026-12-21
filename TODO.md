@@ -7,7 +7,7 @@
 - Mentions du fabricant (Fassa Bortolo, d'après les emballages visibles sur les captures) : à confirmer avant affichage, la fiche n'en tire aucune caractéristique technique.
 - Mentions légales (`/mentions-legales/`) : données reprises du brief, **à vérifier** ; hébergeur, médiation, données personnelles, CGV à rédiger (Hostinger, e-commerce). Pas de page de CGV ni de politique de confidentialité à ce stade.
 - Aucune photo produit : les captures (emballages) n'ont pas été utilisées comme images (consigne) ; fournir les photos originales ou fiches fabricant autorisées. Les fiches affichent « Photo à venir ».
-- Ouvrages en pierre (piliers, escaliers, encadrements de portes, arcs, voûtes, fontaines, tranches) : présentés comme fabrication sur demande, sans prix ni stock. Captures de la page « Ouvrages en pierre » encore attendues pour compléter ces fiches.
+- Ouvrages en pierre : sur instruction du client, **non ajoutés** au catalogue (ni section, ni fiches). Les piliers, escaliers, arcs, etc. restent uniquement listés comme prestations sur la page Nos services.
 - Matériaux de récupération : aucune fiche fournie ; catégorie vide en attente.
 - Logo : repris de la capture fournie (fond blanc rogné). Fournir le fichier vectoriel/haute définition si disponible. Les couleurs/typographies suivent les captures (noir/blanc, titres serif type Playfair Display) mais les polices web ne sont pas encore embarquées.
 - Pas de marbre : aucune mention. Pierre de Castries = matière première principale (indiqué par le client).
