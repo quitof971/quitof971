@@ -16,7 +16,7 @@ function layout(aud, rel, title, desc, body) {
 <title>${title} — Atelier Farrusseng</title><meta name="description" content="${desc}">
 <link rel="stylesheet" href="/assets/style.css"></head><body>
 <a class="skip" href="#main">Aller au contenu</a>
-<header class="top"><a class="brand" href="${a.base}"><img src="/assets/logo.webp" width="587" height="597" alt="" class="logo"><span>Atelier Farrusseng<small>${a.label}</small></span></a><nav aria-label="Navigation principale">${nav}</nav><a class="switch" href="${a.other}">${a.otherLabel}</a></header>
+<header class="top"><a class="brand" href="${a.base}"><img src="/assets/logo.webp" width="587" height="597" alt="" class="logo"><span>Atelier Farrusseng<small>${a.label}</small></span></a><nav aria-label="Navigation principale">${nav}</nav><div class="toggle" role="group" aria-label="Choisir votre espace"><a href="/${rel}"${aud==='b2c'?' aria-current="true"':''}>Particuliers</a><a href="/pro/${rel}"${aud==='b2b'?' aria-current="true"':''}>Professionnels</a></div></header>
 <main id="main">${body}</main>
 <footer><img src="/assets/logo.webp" width="587" height="597" alt="Atelier Farrusseng" class="logo-foot" loading="lazy"><p><em>Nos pierres, votre projet.</em></p><div data-contact="compact"></div><p><a href="${a.base}mentions-legales/">Mentions légales</a> · <a href="${a.other}">${a.otherLabel}</a></p></footer>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Média" hidden><button class="close" aria-label="Fermer">×</button><div class="lb-body"></div></div>
