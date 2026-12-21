@@ -18,26 +18,50 @@
   }
  ],
  "services": {
-  "existing": [
+  "list": [
    "Débit de pierre",
    "Taille de pierre",
-   "Façonnage de pierre",
+   "Façonnage",
+   "Découpe personnalisée",
+   "Transformation de pierre naturelle",
+   "Fabrication sur demande",
    "Tranches de pierre",
+   "Statues",
+   "Sculptures",
    "Piliers",
    "Escaliers",
-   "Encadrements de portes",
+   "Poutres en pierre",
+   "Encadrements",
    "Arcs",
    "Voûtes",
-   "Fontaines"
-  ],
-  "added": [
-   "Sculptures",
-   "Statues",
-   "Poutres en pierre",
+   "Fontaines",
    "Éléments architecturaux",
-   "Découpe personnalisée",
-   "Fabrication sur demande",
    "Étude de projets spécifiques"
   ]
- }
+ },
+ "steps": [
+  "Compréhension du besoin",
+  "Étude de faisabilité",
+  "Sélection de la pierre",
+  "Définition des dimensions",
+  "Découpe",
+  "Taille",
+  "Transformation",
+  "Finitions",
+  "Préparation de la commande",
+  "Retrait ou livraison"
+ ],
+ "reasons": [
+  "Fabrication sur mesure",
+  "Fabrication à la demande",
+  "Atelier équipé",
+  "Savoir-faire artisanal",
+  "Diversité des pierres naturelles",
+  "Personnalisation",
+  "Accompagnement",
+  "Capacité d'adaptation",
+  "Expertise",
+  "Notoriété",
+  "Durabilité des ouvrages"
+ ]
 }

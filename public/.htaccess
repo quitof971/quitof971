@@ -1,0 +1,26 @@
+# Apache / Hostinger
+Options -Indexes
+RewriteEngine On
+# Redirections 301 des URLs historiques (Jimdo) — à compléter après inventaire des anciennes URL
+RewriteRule ^nos-produits/?$ /particuliers/nos-produits/ [R=301,L]
+# Fiches produits dynamiques
+RewriteRule ^(particuliers|professionnels)/nos-produits/([a-z0-9-]+)/?$ /produit.php?aud=$1&id=$2 [L,QSA]
+RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+# Fichiers sensibles
+<FilesMatch "(^_|\.sqlite|config\.local\.php)">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^_static-urls\.json$">
+  Require all denied
+</FilesMatch>
+# Cache des médias
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType video/mp4 "access plus 1 year"
+</IfModule>
+# En-têtes de sécurité (HSTS à activer une fois le SSL vérifié)
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"

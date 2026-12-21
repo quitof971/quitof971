@@ -37,5 +37,26 @@
   "capital": "5 000 €",
   "publicationDirector": "Samuel Camurati",
   "phone": "06 61 04 06 64"
+ },
+ "baseUrl": "https://www.atelierfarrusseng.fr",
+ "ga4Id": "",
+ "shop": {
+  "enabled": false,
+  "_doc": "false = aucune vente en ligne ni paiement ; tout passe par devis. Ne passer à true qu'après validation prix, stocks, livraison, CGV et prestataire de paiement."
+ },
+ "delivery": {
+  "_doc": "Configuration à renseigner par le client. Aucune valeur inventée.",
+  "minOrderAmount": null,
+  "pickupAtWorkshop": null,
+  "pricing": [],
+  "zones": [],
+  "commercialAreas": [
+   "Gard",
+   "Hérault",
+   "Lozère",
+   "Aveyron",
+   "Côte d'Azur"
+  ],
+  "commercialAreasNote": "Zones commerciales déclarées, pas des zones de livraison garanties."
  }
 }

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /*/commander/
+Sitemap: https://www.atelierfarrusseng.fr/sitemap.xml

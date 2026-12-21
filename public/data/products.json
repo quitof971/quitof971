@@ -117,7 +117,9 @@
    "leadTime": null,
    "featured": false,
    "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)"
+   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)",
+   "status": "published",
+   "sellOnline": false
   },
   {
    "id": "chaux-aerienne-cl90",
@@ -144,7 +146,9 @@
    "leadTime": null,
    "featured": false,
    "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers) ; poids 23 kg issu du brief client, non visible sur la capture (à confirmer)"
+   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers) ; poids 23 kg issu du brief client, non visible sur la capture (à confirmer)",
+   "status": "published",
+   "sellOnline": false
   },
   {
    "id": "mortier-de-reparation-pierre",
@@ -172,7 +176,9 @@
    "leadTime": null,
    "featured": false,
    "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)"
+   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)",
+   "status": "published",
+   "sellOnline": false
   },
   {
    "id": "colle-az-59",
@@ -202,7 +208,9 @@
    "leadTime": null,
    "featured": false,
    "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Colles)"
+   "sourceNote": "Brief client + capture d'écran du site actuel (page Colles)",
+   "status": "published",
+   "sellOnline": false
   }
  ],
  "families": [
@@ -218,5 +226,53 @@
    "id": "colles",
    "name": "Colles pour intérieur et extérieur"
   }
- ]
+ ],
+ "subcategoriesNote": "Sous-catégories configurables via l'administration. Propositions du cahier des charges non validées (pas de confirmation de disponibilité) : non affichées tant que validated=false.",
+ "proposedSubcategories": {
+  "decoration": [
+   "Statues",
+   "Sculptures",
+   "Fontaines",
+   "Éléments décoratifs"
+  ],
+  "sols": [
+   "Dallages",
+   "Pavés",
+   "Marches",
+   "Plinthes",
+   "Sols intérieurs et extérieurs"
+  ],
+  "piscines": [
+   "Margelles",
+   "Plages de piscine",
+   "Dallages",
+   "Éléments personnalisés"
+  ],
+  "murs": [
+   "Parements",
+   "Revêtements de façade",
+   "Éléments architecturaux"
+  ],
+  "salles-de-bain": [
+   "Vasques",
+   "Revêtements",
+   "Éléments personnalisés"
+  ],
+  "cuisines": [
+   "Plans de travail",
+   "Crédences",
+   "Éléments sur mesure"
+  ],
+  "architecture": [
+   "Piliers",
+   "Colonnes",
+   "Escaliers",
+   "Poutres en pierre",
+   "Encadrements de portes",
+   "Arcs",
+   "Voûtes",
+   "Corniches",
+   "Moulures"
+  ]
+ }
 }

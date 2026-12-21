@@ -1,0 +1,8 @@
+# Données sensibles : jamais dans ce dépôt (dépôt public)
+/storage/
+config.local.php
+*.sqlite
+*.sqlite-journal
+.env
+*.csv
+clients-*/

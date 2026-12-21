@@ -13,6 +13,13 @@
 - Pas de marbre : aucune mention. Pierre de Castries = matière première principale (indiqué par le client).
 - Dimanche : horaire non renseigné.
 
+## Sécurité / données (dépôt PUBLIC)
+- Le dépôt GitHub est public : ne jamais y déposer le diagnostic financier, les données des anciens clients, `storage/`, `config.local.php`, mots de passe ou clés. `.gitignore` protège `storage/`, `*.sqlite`, `*.csv`, `.env`.
+- Configurer sur l'hébergement `storage/config.local.php` (modèle : `config.example.php`) : mot de passe admin (hash), e-mails, mail/SMTP, webhook CRM.
+- Tester l'envoi d'e-mails réels (`mail_enabled`) sur l'hébergement ; sinon prévoir SMTP.
+- Vérifier : PDO SQLite, droits d'écriture (`storage/`, `public/data/`), `.htaccess` actif, SSL, sauvegardes.
+- Aucune mise en production / modification DNS sans autorisation explicite.
+
 ## Catalogue existant : accès direct toujours bloqué
 - `https://www.atelierfarrusseng.fr/` et `/nos-produits/` répondent **HTTP 403** (protection anti-robots Cloudflare) depuis l'environnement de développement, y compris via l'agent de lecture web. Aucun contournement n'a été tenté.
 - **Aucun produit n'a donc été récupéré** : `public/data/products.json` contient la structure (8 catégories, schéma) mais `products: []`. Aucun produit, nom, référence, prix, dimension ou type de pierre n'a été inventé.

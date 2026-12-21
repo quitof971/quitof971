@@ -1,13 +1,15 @@
-# Atelier Farrusseng — site B2C / B2B
+# Atelier Farrusseng — deux sites en un (B2C / B2B)
 
-Site statique : particuliers à `/`, professionnels à `/pro/`, base de données commune dans `public/data/`.
+Exigences : `CAHIER-DES-CHARGES-WEB-PREMIUM.md` · état : `AUDIT-FONCTIONNALITES.md` · à faire : `TODO.md` · catalogue : `INVENTAIRE-CATALOGUE.md`.
+
+- `/particuliers/` et `/professionnels/` : pages générées (`scripts/build.mjs`), bascule permanente, base de données commune dans `public/data/`.
+- PHP 8 + SQLite : `public/api/quote.php` (devis), `public/admin/` (administration), `public/produit.php` (fiches produits), `public/sitemap.php`.
+- Données privées dans `storage/` (hors dépôt, hors dossier public).
 
 ```bash
-python3 scripts/optimize-media.py   # WebP/AVIF/MP4 depuis media-originals/ (originaux conservés)
-node scripts/build.mjs              # génère les pages
-cd public && python3 -m http.server 8000
+python3 scripts/optimize-media.py        # médias optimisés depuis media-originals/
+node scripts/build.mjs                   # génère les pages
+cp config.example.php storage/config.local.php   # puis renseigner (mot de passe admin hashé, e-mails)
+php -S localhost:8123 -t public scripts/dev-router.php
 ```
-- Contacts, horaires, mentions : `public/data/site.json` ; services et ouvrages : `public/data/services.json`.
-- Galerie : `public/data/media.json` (ajout sans modifier le code, ou via `/admin/`).
-- Catalogue : `public/data/products.json` ; sans prix → « Demander un devis ».
-- Voir `TODO.md` et `INVENTAIRE-CATALOGUE.md`.
+Boutique et paiement désactivés (`public/data/site.json` → `shop.enabled=false`) : tout passe par devis.
