@@ -1,0 +1,36 @@
+# Cyberattract — routing for the Next.js static export on Apache/LiteSpeed (Hostinger).
+#
+# `next build` with output:"export" writes both <route>.html and a
+# same-named <route>/ directory (client-navigation payload files, no
+# index.html inside). Left to its default behavior, a web server that
+# notices /contact matches a real directory redirects to /contact/ first,
+# then 403s there since that directory has no index file — breaking
+# every route except the homepage.
+
+RewriteEngine On
+
+# Force HTTPS.
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Force the apex domain (no www) so a single canonical hostname serves
+# the site.
+RewriteCond %{HTTP_HOST} ^www\.cyberattract\.fr$ [NC]
+RewriteRule ^ https://cyberattract.fr%{REQUEST_URI} [L,R=301]
+
+# Pages removed in the new positioning: permanent redirects so old
+# links and search-engine results land on the closest current page.
+RewriteRule ^(ia-automatisation|acquisition|suivi-conversion)(\.html)?/?$ https://cyberattract.fr/accompagnement-marketing [R=301,L]
+RewriteRule ^offres(\.html)?/?$ https://cyberattract.fr/#packs-phares [R=301,L,NE]
+RewriteRule ^resultats(\.html)?/?$ https://cyberattract.fr/ [R=301,L]
+
+# Serve the matching .html file for a clean URL even though a
+# same-named directory also exists.
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+[^/])$ $1.html [L]
+
+# Stop the server auto-redirecting /page -> /page/ for directories
+# that only hold Next.js's internal payload files.
+DirectorySlash Off
+
+ErrorDocument 404 /404.html
