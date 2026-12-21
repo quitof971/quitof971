@@ -1,0 +1,14 @@
+{
+  "_doc": "Galerie administrable : ajouter un objet dans items (via /admin/) sans toucher au code. type: photo|video. file = nom de base dans /media/photos (photo) ou /media/videos (video). audiences: b2b, b2c. featured: slots d'affichage.",
+  "categories": ["Éléments architecturaux", "Façades et revêtements muraux", "Atelier et savoir-faire"],
+  "items": [
+    {"id":"pilier-pierre-mouluree","type":"photo","file":"pilier-pierre-mouluree","title":"Moulures d'un pilier en pierre naturelle","category":"Éléments architecturaux","audiences":["b2b","b2c"],"alt":"Détail des moulures d'un pilier en pierre naturelle.","featured":["home-b2b","home-b2c","sur-mesure-photo"],"published":true},
+    {"id":"piliers-pierre-interieur","type":"photo","file":"piliers-pierre-interieur","title":"Piliers en pierre","category":"Éléments architecturaux","audiences":["b2b"],"alt":"Piliers en pierre dans un bâtiment en cours d'aménagement.","featured":[],"published":true},
+    {"id":"facade-pierre-batiment","type":"photo","file":"facade-pierre-batiment","title":"Façade en pierre","category":"Façades et revêtements muraux","audiences":["b2b"],"alt":"Façade de bâtiment avec revêtement en pierre.","featured":[],"published":true},
+    {"id":"atelier-sphere-facettee","type":"photo","file":"atelier-sphere-facettee","title":"Taille d'une forme à facettes","category":"Atelier et savoir-faire","audiences":["b2b","b2c"],"alt":"Tailleuse de pierre contrôlant à l'équerre une forme à facettes sur l'établi.","featured":[],"published":true},
+    {"id":"atelier-taille-moulure-ciseau","type":"photo","file":"atelier-taille-moulure-ciseau","title":"Taille d'une moulure au ciseau","category":"Atelier et savoir-faire","audiences":["b2b","b2c"],"alt":"Tailleuse de pierre travaillant une moulure au maillet et au ciseau.","featured":[],"published":true},
+    {"id":"profil-moulure-echantillon","type":"photo","file":"profil-moulure-echantillon","title":"Profil de moulure","category":"Éléments architecturaux","audiences":["b2b"],"alt":"Échantillon blanc montrant un profil de moulure en pierre.","featured":[],"published":true},
+    {"id":"atelier-taille-pierre-sur-mesure","type":"video","file":"atelier-taille-pierre-sur-mesure","title":"La pierre façonnée selon vos projets","category":"Atelier et savoir-faire","audiences":["b2b","b2c"],"alt":"Tailleur de pierre sculptant une pièce cintrée moulurée dans l'atelier.","duration":25,"featured":["sur-mesure"],"published":true},
+    {"id":"savoir-faire-finition-pierre","type":"video","file":"savoir-faire-finition-pierre","title":"Le geste de finition","category":"Atelier et savoir-faire","audiences":["b2b","b2c"],"alt":"Gros plan sur les mains d'un tailleur de pierre finissant les moulures d'une pièce cintrée.","duration":18,"featured":["savoir-faire","services"],"published":true}
+  ]
+}

@@ -1,0 +1,68 @@
+{
+ "atelier-sphere-facettee": {
+  "width": 1500,
+  "height": 2000,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "atelier-taille-moulure-ciseau": {
+  "width": 1500,
+  "height": 2000,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "facade-pierre-batiment": {
+  "width": 1200,
+  "height": 1600,
+  "widths": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "pilier-pierre-mouluree": {
+  "width": 1500,
+  "height": 2000,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "piliers-pierre-interieur": {
+  "width": 1125,
+  "height": 1500,
+  "widths": [
+   480,
+   800,
+   1125
+  ]
+ },
+ "profil-moulure-echantillon": {
+  "width": 1500,
+  "height": 2000,
+  "widths": [
+   480,
+   800,
+   1200,
+   1500
+  ]
+ },
+ "atelier-taille-pierre-sur-mesure": {
+  "width": 720,
+  "height": 1280
+ },
+ "savoir-faire-finition-pierre": {
+  "width": 720,
+  "height": 1280
+ }
+}

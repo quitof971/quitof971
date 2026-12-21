@@ -1,10 +1,12 @@
-- 👋 Hi, I’m @quitof971
-- 👀 I’m interested in ...
-- 🌱 I’m currently learning ...
-- 💞️ I’m looking to collaborate on ...
-- 📫 How to reach me ...
+# Atelier Farrusseng — site B2C / B2B
 
-<!---
-quitof971/quitof971 is a ✨ special ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-You can click the Preview link to take a look at your changes.
---->
+Site statique : particuliers à `/`, professionnels à `/pro/`, base de données commune dans `public/data/`.
+
+```bash
+python3 scripts/optimize-media.py   # WebP/AVIF/MP4 depuis media-originals/ (originaux conservés)
+node scripts/build.mjs              # génère les pages
+cd public && python3 -m http.server 8000
+```
+- Galerie : `public/data/media.json` (ajout sans modifier le code, ou via `/admin/`).
+- Catalogue : `public/data/products.json` ; sans prix → « Demander un devis ».
+- Voir `TODO.md` et `INVENTAIRE-CATALOGUE.md`.

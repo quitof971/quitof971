@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Administration — Atelier Farrusseng</title><link rel="stylesheet" href="/assets/style.css"></head><body><main>
+<h1>Administration (hors ligne)</h1>
+<p class="notice">Ajoutez des médias ou produits, puis téléchargez le JSON et remplacez <code>public/data/media.json</code> / <code>products.json</code>. Aucune modification de code nécessaire. Cette page n’authentifie personne : à protéger côté hébergement avant mise en ligne.</p>
+<h2>Galerie</h2><form id="fm" class="quote"><label>Type<select name="type"><option>photo</option><option>video</option></select></label>
+<label>Nom de fichier de base (sans extension, dans /media/photos ou /media/videos)<input name="file" required></label><label>Titre<input name="title" required></label>
+<label>Catégorie<input name="category" list="cats" required></label><datalist id="cats"></datalist><label>Texte alternatif<input name="alt" required></label>
+<label><input type="checkbox" name="b2b" checked> B2B</label><label><input type="checkbox" name="b2c"> B2C</label>
+<label>Emplacements mis en avant (séparés par des virgules, ex. home-b2c)<input name="featured"></label>
+<button class="btn">Ajouter</button></form><p><button class="btn ghost" id="dm">Télécharger media.json</button></p>
+<h2>Produits</h2><form id="fp" class="quote"><label>Nom<input name="name" required></label><label>Référence<input name="reference"></label><label>Catégorie<select name="category" id="pc"></select></label>
+<label>Pierre<input name="stone"></label><label>Dimensions<input name="dimensions"></label><label>Description<textarea name="description"></textarea></label>
+<label>Prix (laisser vide = devis)<input name="price" type="number" step="0.01"></label><label><input type="checkbox" name="featured"> Produit phare</label><button class="btn">Ajouter</button></form>
+<p><button class="btn ghost" id="dp">Télécharger products.json</button></p></main>
+<script type="module">
+const M=await (await fetch('/data/media.json')).json(),P=await (await fetch('/data/products.json')).json();
+cats.innerHTML=M.categories.map(c=>`<option value="${c}">`).join('');pc.innerHTML=P.categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+const dl=(o,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download=n;a.click()};
+fm.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(fm));if(!M.categories.includes(d.category))M.categories.push(d.category);
+M.items.push({id:d.file,type:d.type,file:d.file,title:d.title,category:d.category,alt:d.alt,audiences:[d.b2b&&'b2b',d.b2c&&'b2c'].filter(Boolean),featured:d.featured?d.featured.split(',').map(s=>s.trim()):[],published:true});fm.reset();alert('Ajouté ('+M.items.length+')')};
+fp.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(fp));P.products.push({id:(d.reference||d.name).toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:d.name,reference:d.reference||null,category:d.category,stone:d.stone||null,dimensions:d.dimensions||null,description:d.description||null,price:d.price?+d.price:null,featured:!!d.featured,legacy:false});fp.reset();alert('Ajouté ('+P.products.length+')')};
+dm.onclick=()=>dl(M,'media.json');dp.onclick=()=>dl(P,'products.json');
+</script></body></html>

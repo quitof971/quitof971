@@ -1,0 +1,15 @@
+{
+  "_doc": "Base produits UNIQUE pour B2B et B2C. Aucun produit n'a pu être récupéré du site actuel (HTTP 403, voir TODO.md). Ne rien inventer : ajouter les produits via /admin/. Champ price absent/null => bouton « Demander un devis » (jamais d'achat actif). legacy=true : produit repris du site existant.",
+  "categories": [
+    {"id":"decoration","name":"Décoration","sub":[]},
+    {"id":"sols","name":"Revêtements de sol","sub":[]},
+    {"id":"piscines","name":"Piscines","sub":[]},
+    {"id":"murs","name":"Revêtements muraux","sub":[]},
+    {"id":"salles-de-bain","name":"Salles de bain","sub":[]},
+    {"id":"cuisines","name":"Cuisines","sub":[]},
+    {"id":"architecture","name":"Éléments architecturaux","sub":[]},
+    {"id":"autres","name":"Autres produits et matériaux existants","sub":[]}
+  ],
+  "schema": {"id":"slug","reference":"référence existante","name":"nom existant","category":"id catégorie","subcategory":"optionnel","description":"texte repris","stone":"type de pierre (si renseigné)","dimensions":"si renseigné","finishes":["si renseignées"],"images":["fichiers autorisés"],"price":null,"stock":null,"leadTime":null,"featured":false,"legacy":true,"sourceUrl":"URL de la fiche d'origine"},
+  "products": []
+}
