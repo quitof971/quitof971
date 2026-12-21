@@ -13,5 +13,17 @@ $ok = ($e['status'] ?? '') === 'paid';
 if ($ok && (int)($e['amount_cents'] ?? -1) !== cents($o['total'] ?? 0)) json_out(['ok' => false, 'error' => 'Montant différent du montant attendu.'], 409);
 try { $pdo->prepare('INSERT INTO payments(order_id,provider,provider_ref,amount_cents,status,ts) VALUES(?,?,?,?,?,?)')->execute([$o['id'], clean((string)$e['provider'], 40), clean((string)$e['event_id'], 120), (int)($e['amount_cents'] ?? 0), $ok ? 'paid' : 'failed', gmdate('c')]); }
 catch (PDOException $x) { json_out(['ok' => true, 'duplicate' => true]); } // déjà traité
-if ($ok && $o['payment_status'] !== 'paid' && !$o['test']) { $pdo->prepare("UPDATE orders SET payment_status='paid' WHERE id=?")->execute([$o['id']]); order_event($pdo, (int)$o['id'], 'payée', 'Paiement confirmé par le prestataire.'); }
+if ($ok && $o['payment_status'] !== 'paid' && !$o['test']) {
+  $note = 'Paiement confirmé par le prestataire.'; $status = 'payée';
+  if ($o['stock_released']) { // commande expirée entre-temps : on tente de réserver à nouveau le stock
+    if (adjust_stock(json_decode($o['items'], true) ?: [], -1)) { $pdo->prepare('UPDATE orders SET stock_released=0 WHERE id=?')->execute([$o['id']]); $note .= ' Stock réservé à nouveau après expiration.'; }
+    else { $status = 'paiement reçu — stock indisponible'; $note = 'Paiement reçu APRÈS expiration et stock désormais insuffisant : décision de l’atelier requise (remboursement ou réassort).'; }
+  }
+  $pdo->prepare("UPDATE orders SET payment_status='paid' WHERE id=?")->execute([$o['id']]); order_event($pdo, (int)$o['id'], $status, $note);
+  if ($status === 'payée') { $o['payment_status'] = 'paid'; mail_order_paid($o); } else queue_mail((string)cfg('notify_email'), 'À traiter : paiement reçu sur commande expirée ' . $o['reference'], $note, 'workshop_alert', $o['reference']);
+}
+if (!$ok && $o['payment_status'] !== 'paid') { // paiement échoué : réservation conservée jusqu'à expiration (nouvelle tentative possible)
+  $pdo->prepare("UPDATE orders SET payment_status='failed' WHERE id=?")->execute([$o['id']]);
+  if ($o['status'] === 'en attente de paiement') { order_event($pdo, (int)$o['id'], 'en attente de paiement', 'Paiement échoué (prestataire). Réservation conservée jusqu’à expiration.'); mail_order_failed($o); }
+}
 json_out(['ok' => true]);

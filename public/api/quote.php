@@ -39,8 +39,8 @@ try {
 } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); error_log('quote failed: ' . $e->getMessage()); json_out(['ok' => false, 'error' => 'Votre demande n’a pas pu être enregistrée. Réessayez ou appelez l’atelier.'], 500); }
 
 // À partir d'ici la demande EST enregistrée. Les notifications sont tentées et leur état est tracé honnêtement.
-$notified = send_mail((string)cfg('notify_email'), "Nouvelle demande de devis $ref ($profile)", "Référence : $ref\nProfil : $profile\nContact : {$f('firstname')} {$f('lastname')} <$email>\n\nConsultez l'administration pour le détail.");
-$confirmed = send_mail($email, "Votre demande de devis $ref — Atelier Farrusseng", "Bonjour,\n\nNous avons bien enregistré votre demande ($ref). L'atelier vous recontactera.\n\nAtelier Farrusseng — Nos pierres, votre projet.");
+$notified = queue_mail((string)cfg('notify_email'), "Nouvelle demande de devis $ref ($profile)", "Référence : $ref\nProfil : $profile\nContact : {$f('firstname')} {$f('lastname')} <$email>\n\nConsultez l'administration pour le détail.", 'workshop_new_quote', $ref);
+$confirmed = queue_mail($email, "Votre demande de devis $ref — Atelier Farrusseng", "Bonjour,\n\nNous avons bien enregistré votre demande ($ref). L'atelier vous recontactera.\n\nAtelier Farrusseng — Nos pierres, votre projet.", 'quote_ack', $ref);
 $crm = false; if (cfg('webhook_url')) { $body = json_encode(['reference' => $ref, 'profile' => $profile, 'email' => $email, 'created_at' => $now]); $sig = hash_hmac('sha256', $body, (string)cfg('webhook_secret')); $ctx = stream_context_create(['http' => ['method' => 'POST', 'timeout' => 4, 'header' => "Content-Type: application/json\r\nX-Signature: $sig", 'content' => $body, 'ignore_errors' => true]]); $crm = @file_get_contents((string)cfg('webhook_url'), false, $ctx) !== false; }
 $pdo->prepare('UPDATE quotes SET notified_workshop=?, confirmation_sent=?, crm_sent=? WHERE reference=?')->execute([(int)$notified, (int)$confirmed, (int)$crm, $ref]);
 json_out(['ok' => true, 'reference' => $ref, 'confirmationEmail' => $confirmed]);

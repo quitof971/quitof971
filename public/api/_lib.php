@@ -16,7 +16,14 @@ function db(): PDO {
   CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, reference TEXT UNIQUE NOT NULL, profile TEXT NOT NULL, status TEXT NOT NULL, payment_status TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, contact_id INTEGER REFERENCES contacts(id), account_id INTEGER REFERENCES accounts(id), email TEXT NOT NULL, customer TEXT NOT NULL, billing TEXT NOT NULL, shipping TEXT, delivery_mode TEXT NOT NULL, delivery_zone TEXT, delivery_fee REAL, subtotal REAL NOT NULL, total REAL, vat_rate REAL, items TEXT NOT NULL, extra TEXT, tracking_token TEXT NOT NULL, confirmation_sent INTEGER DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT);
   CREATE TABLE IF NOT EXISTS order_events(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), status TEXT NOT NULL, note TEXT, ts TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS order_files(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), kind TEXT, original_name TEXT, stored_name TEXT NOT NULL, mime TEXT, size INTEGER);
-  CREATE TABLE IF NOT EXISTS payments(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), provider TEXT NOT NULL, provider_ref TEXT NOT NULL, amount_cents INTEGER NOT NULL, status TEXT NOT NULL, ts TEXT NOT NULL, UNIQUE(provider, provider_ref));");
+  CREATE TABLE IF NOT EXISTS payments(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), provider TEXT NOT NULL, provider_ref TEXT NOT NULL, amount_cents INTEGER NOT NULL, status TEXT NOT NULL, ts TEXT NOT NULL, UNIQUE(provider, provider_ref));
+  CREATE TABLE IF NOT EXISTS password_resets(id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id), token_hash TEXT UNIQUE NOT NULL, expires_at INTEGER NOT NULL, used_at TEXT, created_at TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS mail_outbox(id INTEGER PRIMARY KEY, to_email TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, error TEXT, created_at TEXT NOT NULL, sent_at TEXT);");
+  // Migrations légères (colonnes ajoutées après la 1re version) — idempotentes.
+  foreach (['orders' => ['expires_at INTEGER', 'stock_released INTEGER NOT NULL DEFAULT 0'], 'accounts' => ['pw_changed_at INTEGER NOT NULL DEFAULT 0']] as $t => $cols) {
+    $have = array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(), 'name');
+    foreach ($cols as $c) if (!in_array(explode(' ', $c)[0], $have, true)) $pdo->exec("ALTER TABLE $t ADD COLUMN $c");
+  }
   return $pdo;
 }
 function json_out(array $d, int $code = 200): never { http_response_code($code); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
@@ -28,11 +35,21 @@ function rate_limited(string $bucket, int $max, int $window): bool {
   if ((int)$s->fetchColumn() >= $max) return true;
   $p->prepare('INSERT INTO rate_limit(k,ts) VALUES(?,?)')->execute([$k, time()]); return false;
 }
+// Envoi bas niveau. mail_transport : 'mail' (fonction mail() du serveur, défaut) ou 'log' (DÉVELOPPEMENT : écrit un .eml dans storage/mail-dev, rien n'est envoyé).
 function send_mail(string $to, string $subject, string $body): bool {
-  if (!cfg('mail_enabled') || !$to) return false;
+  if (!cfg('mail_enabled') || !$to || preg_match('/[\r\n]/', $to . $subject)) return false;
+  if (cfg('mail_transport') === 'log') { $d = storage_dir() . '/mail-dev'; if (!is_dir($d)) mkdir($d, 0750, true); return file_put_contents($d . '/' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.eml', "To: $to\nSubject: $subject\n\n$body") !== false; }
   $from = cfg('mail_from') ?: $to; $h = "From: $from\r\nContent-Type: text/plain; charset=utf-8\r\nX-Mailer: af-site";
   return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $h);
 }
+// E-mail transactionnel TRACÉ : chaque message est consigné (mail_outbox) avec son statut réel — jamais « envoyé » si l'envoi a échoué ou n'est pas configuré.
+function queue_mail(string $to, string $subject, string $body, string $kind, ?string $ref = null): bool {
+  $enabled = (bool)cfg('mail_enabled'); $ok = false; $st = 'non configuré';
+  if ($enabled && $to) { $ok = send_mail($to, $subject, $body); $st = $ok ? (cfg('mail_transport') === 'log' ? 'journalisé (dev)' : 'envoyé') : 'échec'; }
+  try { db()->prepare('INSERT INTO mail_outbox(to_email,subject,body,kind,ref,status,attempts,created_at,sent_at) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$to, $subject, $body, $kind, $ref, $st, $enabled ? 1 : 0, gmdate('c'), $ok ? gmdate('c') : null]); } catch (Throwable $e) { error_log('outbox: ' . $e->getMessage()); }
+  return $ok;
+}
+function site_url(string $path = ''): string { return rtrim((string)cfg('base_url', ''), '/') . '/' . ltrim($path, '/'); }
 
 // ---- Fichiers téléversés : liste blanche extension + MIME réel, taille, nombre (partagé devis / commandes) ----
 function validate_uploads(string $field, array &$errors, int $maxFiles = 5): array {
