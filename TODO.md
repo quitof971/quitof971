@@ -36,6 +36,13 @@
 - [ ] Test d'e-mail réel (instructions, paiement reçu, rappel) sur l'hébergement ; cron toutes les 15 min : `php scripts/cron-expire.php`.
 - [ ] TVA : taux à confirmer pour l'export comptable (colonne « non configuré » tant que vide).
 
+## Refonte visuelle (v2) — à valider / fournir
+- [ ] Valider la direction artistique des deux accueils (palette sable `#DEBD8F` + noir + blanc, Playfair Display) avant la refonte des autres pages.
+- [ ] Si le site original comporte d'autres couleurs d'accent (boutons, bandeaux), fournir des captures de l'accueil, de l'en-tête et du pied de page : la palette sera ajustée en une seule modification des variables `--c-*`.
+- [ ] Photos de catégories de produits (aucune photo de chaux, mortiers, colles, sols, piscines… fournie : tuiles typographiques en attendant) ; photos de produits.
+- [ ] Textes de « Notoriété » et avis clients (non inventés : libellé seul, avis masqués tant que vides) ; produits phares à marquer dans l'admin.
+- [ ] Nombre de photos de réalisations B2C limité (2 visibles sur l'accueil) : fournir d'autres visuels.
+
 ## Administration — à faire côté hébergement / client
 - Hostinger : relever `upload_max_filesize` / `post_max_size` (vidéos), vérifier l'extension GD (WebP/AVIF) et les droits d'écriture de `public/data/`, `public/media/`, `storage/`.
 - Vidéos : préparer en MP4 H.264 + une affiche (image extraite) avant envoi ; photos couleur-critiques : traiter avec `scripts/optimize-media.py`.

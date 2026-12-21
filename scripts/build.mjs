@@ -8,13 +8,14 @@ const T = { b2c: { dir: 'particuliers', label: 'Particuliers', other: 'professio
 const base = (aud) => `/${T[aud].dir}/`;
 const L = (aud, c, p) => aud === 'b2b' ? p : c; // libellé par audience
 
+// Navigation simplifiée : 6 entrées (2 menus déroulants). « Vos projets » reste accessible par le bouton « Réaliser votre projet (Devis) ».
 const nav = (aud) => [
   ['', 'Accueil'],
   ['nos-offres/', 'Nos offres', [['nos-produits/', L(aud, 'Nos produits', 'Catalogue professionnel')], ['nos-services/', L(aud, 'Nos services', 'Services professionnels')]]],
-  ['commander/', 'Commander'], ['vos-projets/', 'Vos projets'],
-  ['nos-realisations/', L(aud, 'Nos réalisations', 'Nos réalisations professionnelles')],
-  ['qui-sommes-nous/', 'Qui sommes-nous ?'], ['notre-savoir-faire/', 'Notre savoir-faire'],
-  ['pourquoi-nous-choisir/', 'Pourquoi nous choisir ?'], ['contact/', L(aud, 'Contact', 'Contact professionnel')]];
+  ['commander/', 'Commander'],
+  ['nos-realisations/', 'Nos réalisations'],
+  [null, 'L’atelier', [['qui-sommes-nous/', 'Qui sommes-nous ?'], ['notre-savoir-faire/', 'Notre savoir-faire'], ['pourquoi-nous-choisir/', 'Pourquoi nous choisir ?']]],
+  ['contact/', 'Contact']];
 
 const ph = (id, cls = '') => `<div class="media-slot ${cls}" data-feature="${id}"></div>`;
 const cta = (aud, t = 'Réaliser votre projet (Devis)') => `<a class="btn" href="${base(aud)}vos-projets/" data-track="cta_devis">${t}</a>`;
@@ -25,15 +26,20 @@ const localBusiness = { '@context': 'https://schema.org', '@type': 'LocalBusines
 
 function chrome(aud, rel) { // en-tête + pied de page, partagés avec produit.php (via data/_layout.json, rel = {{REL}})
   const a = T[aud], b = base(aud);
-  const navHtml = nav(aud).map(([p, l, sub]) => sub
-    ? `<div class="dd"><a href="${b}${p}"${p === rel ? ' aria-current="page"' : ''}>${l}</a><div class="dd-menu">${sub.map(([sp, sl]) => `<a href="${b}${sp}">${sl}</a>`).join('')}</div></div>`
-    : `<a href="${b}${p}"${p === rel ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+  const navHtml = nav(aud).map(([p, l, sub]) => {
+    const here = sub ? sub.some(([sp]) => sp === rel) || p === rel : p === rel;
+    if (!sub) return `<a href="${b}${p}"${p === rel ? ' aria-current="page"' : ''}>${l}</a>`;
+    const parent = p === null ? `<button type="button" class="dd-btn" aria-haspopup="true"${here ? ' data-active' : ''}>${l}</button>` : `<a href="${b}${p}"${here ? ' aria-current="page"' : ''}>${l}</a>`;
+    return `<div class="dd">${parent}<div class="dd-menu">${sub.map(([sp, sl]) => `<a href="${b}${sp}"${sp === rel ? ' aria-current="page"' : ''}>${sl}</a>`).join('')}</div></div>`;
+  }).join('');
   const header = `<a class="skip" href="#main">Aller au contenu</a>
-<header class="top"><div class="top-row"><a class="brand" href="${b}"><img src="/assets/logo.webp" width="587" height="597" alt="" class="logo"><span>Atelier Farrusseng<small>${a.label}</small></span></a>
+<header class="top"><div class="top-row"><a class="brand" href="${b}" aria-label="Atelier Farrusseng — ${a.label} : accueil"><img src="/assets/logo.webp" width="587" height="597" alt="" class="logo"><span>Atelier Farrusseng<small>${a.label}</small></span></a>
+<details class="menu" open><summary>Menu</summary><nav aria-label="Navigation principale">${navHtml}</nav></details>
 <div class="toggle" role="group" aria-label="Choisir votre espace"><a href="/particuliers/${rel}" data-space="b2c"${aud === 'b2c' ? ' aria-current="true"' : ''}>Particuliers</a><a href="/professionnels/${rel}" data-space="b2b"${aud === 'b2b' ? ' aria-current="true"' : ''}>Professionnels</a></div>
-<a class="btn cta-head" href="${b}vos-projets/" data-track="cta_devis">Réaliser votre projet (Devis)</a></div>
-<details class="menu" open><summary>Menu</summary><nav aria-label="Navigation principale">${navHtml}</nav></details></header>`;
-  const footer = `<footer><img src="/assets/logo.webp" width="587" height="597" alt="Atelier Farrusseng" class="logo-foot" loading="lazy"><p><em>Nos pierres, votre projet.</em></p><div data-contact="compact"></div>
+<a class="btn cta-head" href="${b}vos-projets/" data-track="cta_devis">Réaliser votre projet (Devis)</a></div></header>`;
+  const footer = `<footer><div class="foot-in"><div class="foot-brand"><img src="/assets/logo.webp" width="587" height="597" alt="Atelier Farrusseng" class="logo-foot" loading="lazy"><p class="slogan">Nos pierres, votre projet.</p></div>
+<div class="foot-contact"><div data-contact="compact"></div></div>
+<nav class="foot-nav" aria-label="Plan du site"><a href="${b}nos-produits/">${L(aud, 'Nos produits', 'Catalogue professionnel')}</a><a href="${b}nos-services/">${L(aud, 'Nos services', 'Services professionnels')}</a><a href="${b}commander/">Commander</a><a href="${b}nos-realisations/">Nos réalisations</a><a href="${b}qui-sommes-nous/">Qui sommes-nous ?</a><a href="${b}notre-savoir-faire/">Notre savoir-faire</a><a href="${b}pourquoi-nous-choisir/">Pourquoi nous choisir ?</a><a href="${b}vos-projets/">Vos projets</a><a href="${b}contact/">Contact</a></nav></div>
 <p class="legal-links"><a href="${b}mentions-legales/">Mentions légales</a> · <a href="${b}confidentialite/">Confidentialité</a> · <a href="${b}cookies/">Cookies</a> · <a href="${b}livraison/">Livraison</a> · <a href="${b}retours/">Retours</a> · ${aud === 'b2c' ? `<a href="${b}cgv/">CGV</a> · <a href="${b}retractation/">Rétractation</a>` : `<a href="${b}conditions-commerciales/">Conditions commerciales</a>`}</p></footer>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="Média" hidden><button class="close" aria-label="Fermer">×</button><div class="lb-body"></div></div>
 <div id="consent" role="region" aria-label="Cookies" hidden><p>Nous mesurons l’audience de façon anonyme uniquement si vous l’acceptez.</p><button class="btn" data-consent="yes">Accepter</button><button class="btn ghost" data-consent="no">Refuser</button> <a href="${b}cookies/">En savoir plus</a></div>
@@ -49,7 +55,7 @@ function layout(aud, rel, { title, desc, body, noindex, canonicalAud, schema }) 
 <link rel="canonical" href="${canon}"><meta property="og:title" content="${title} — Atelier Farrusseng"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Atelier Farrusseng"><meta property="og:url" content="${canon}"><meta property="og:image" content="${BASE_URL}/media/photos/pilier-pierre-mouluree-1200.webp"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/logo.png"><link rel="stylesheet" href="/assets/style.css">${schema ? ld(schema) : ''}${crumbs && !noindex ? ld(crumbs) : ''}</head><body>
 ${header}
-<main id="main">${body}</main>
+<main id="main"${rel === '' ? ' class="home"' : ''}>${body}</main>
 ${footer}</body></html>`;
 }
 
@@ -80,38 +86,41 @@ const pathCards = (items) => `<div class="paths">${items.map(([href, t, x, k]) =
 const stepsList = (items) => `<ol class="how">${items.map(([t, x]) => `<li><strong>${t}</strong><span>${x}</span></li>`).join('')}</ol>`;
 const band = (h, text, buttons) => `<section class="band"><div><h2>${h}</h2><p>${text}</p><p class="actions">${buttons}</p></div></section>`;
 
+
+// ---------- Pages d'accueil : 7 sections, composition propre à chaque clientèle ----------
+const sec = (cls, inner, attrs = '') => `<section class="hs ${cls}"${attrs}><div class="hs-in">${inner}</div></section>`;
+const titleBlock = (eyebrow, h, extra = '') => `<header class="hs-head"><p class="eyebrow">${eyebrow}</p><h2>${h}</h2>${extra}</header>`;
+const contactBlock = (aud, b, pro) => sec('hs-contact', `<div class="hs-contact-grid"><div><p class="eyebrow">${pro ? 'Un chantier, une série, un plan à chiffrer' : 'Un projet en pierre ?'}</p><h2>${pro ? 'Envoyez vos plans, l’atelier vous répond par un devis' : 'Racontez-nous votre idée'}</h2><p>${pro ? 'Plans, cahier des charges, quantités et localisation du chantier : l’atelier étudie la faisabilité et vous répond par un devis.' : 'Quelques lignes, des photos, vos dimensions approximatives : l’atelier étudie votre projet et vous répond par un devis.'}</p><p class="actions">${cta(aud)}<a class="btn ghost" href="${b}contact/">Contacter l’atelier</a></p></div><div data-contact="full"></div></div>`);
+const whyBlock = (aud, b, pro) => sec('hs-why', `${titleBlock('Pourquoi nous choisir', pro ? 'Un atelier équipé, une fabrication maîtrisée' : 'Le savoir-faire d’un atelier, la chaleur de la pierre')}<ul class="pillars" data-reasons-pick="${pro ? 'Atelier équipé|Expertise|Accompagnement|Notoriété' : 'Savoir-faire artisanal|Personnalisation|Durabilité des ouvrages|Notoriété'}"></ul><section data-reviews hidden><h3>Avis clients</h3><div data-reviews-list></div></section><p class="more-link"><a href="${b}pourquoi-nous-choisir/">Tous nos atouts →</a></p>`);
+const featuredBlock = (b, pro) => `<section class="hs hs-featured" data-featured-products hidden><div class="hs-in">${titleBlock(pro ? 'Catalogue' : 'Sélection', 'Produits phares')}<div class="products" data-featured-list></div><p class="more-link"><a href="${b}nos-produits/">Tous les produits →</a></p></div></section>`;
+const homeB2C = (b) => `
+<section class="hs hs-hero hero-b2c"><div class="hs-in hero-grid"><div class="hero-text"><p class="eyebrow">Pour votre maison et votre jardin</p><h1>Nos pierres, votre projet.</h1>
+<p class="lead">Spécialiste de la pierre naturelle, l’Atelier Farrusseng façonne et transforme la pierre selon vos envies, pour votre maison et votre jardin.</p>
+<p class="actions">${cta('b2c')}<a class="btn ghost" href="${b}nos-produits/">Voir les produits</a></p></div>
+<div class="hero-visual">${ph('home-b2c', 'hero-media')}</div></div></section>
+${sec('hs-cats', `${titleBlock('Nos produits', 'Pour entretenir, restaurer, aménager')}<div class="cat-grid" data-cat-tiles data-cats="decoration,sols,murs,salles-de-bain,piscines,cuisines" data-base="${b}"></div><p class="more-link"><a href="${b}nos-produits/">Tout le catalogue →</a></p>`)}
+${sec('hs-custom', `<div class="custom-copy">${titleBlock('Sur mesure', 'La pierre taillée pour votre projet')}<p class="lead">Taille de pierre sur mesure et fabrication à la demande : un décor, un escalier, une fontaine, une pièce unique.</p><p class="actions">${cta('b2c')}</p></div>${stepsList([['Vous décrivez votre idée', 'Quelques lignes, des photos : pas besoin de plan.'], ['L’atelier l’étudie', 'Faisabilité, choix de la pierre, devis.'], ['Nous la fabriquons', 'Taille et finitions, puis retrait ou livraison.']])}`)}
+${featuredBlock(b, false)}
+${sec('hs-real', `<div class="real-head">${titleBlock('Inspirations', 'Nos réalisations')}<p>De la pierre brute à la pièce finie : photographies de l’atelier.</p><p class="more-link"><a href="${b}nos-realisations/">Toutes les réalisations →</a></p></div><div class="gallery mosaic" data-gallery data-limit="4" data-audience="b2c" data-type="photo" data-unique></div>`)}
+${whyBlock('b2c', b, false)}
+${contactBlock('b2c', b, false)}`;
+const homeB2B = (b) => `
+<section class="hs hs-hero hero-b2b"><div class="hs-in hero-grid"><div class="hero-text"><p class="eyebrow">Architectes · artisans · entreprises · prescripteurs</p><h1>Nos pierres, votre projet.</h1>
+<p class="lead">Spécialiste de la pierre naturelle, l’Atelier Farrusseng façonne et transforme la pierre selon vos plans et vos contraintes de chantier.</p>
+<ul class="hero-keys"><li>Sur plans</li><li>Sur mesure</li><li>À la demande</li></ul>
+<p class="actions">${cta('b2b')}<a class="btn ghost" href="${b}nos-produits/">Catalogue professionnel</a></p></div>
+<div class="hero-visual">${ph('home-b2b', 'hero-media')}</div></div></section>
+${sec('hs-cats hs-cats-b2b', `<div class="cats-list-col">${titleBlock('Catalogue professionnel', 'Références et fiches techniques')}<ul class="cat-index" data-cat-index data-cats="architecture,chaux-mortiers,colles,murs,sols,recuperation" data-base="${b}"></ul><p class="more-link"><a href="${b}nos-produits/">Tout le catalogue →</a></p></div><div class="cats-photo">${ph('home-b2b-cat', 'photo-slot')}</div>`)}
+${sec('hs-custom hs-custom-b2b', `<div class="custom-photo">${ph('home-b2b-atelier', 'photo-slot')}</div><div class="custom-copy">${titleBlock('Fabrication sur mesure', 'Taille de pierre sur plans, fabrication à la demande')}<p class="lead">Du plan à la pièce taillée : moulures, profils, éléments cintrés, séries.</p><div class="two-lists"><div><h3>Capacités</h3><ul><li>Atelier équipé pour la taille de la pierre</li><li>Production à la demande</li><li>Études de projets spécifiques sur plans</li><li>Commandes professionnelles suivies</li></ul></div><div><h3>Pour un chiffrage efficace</h3><ul><li>Plans, coupes ou croquis cotés</li><li>Type de pierre, quantités, dimensions</li><li>Localisation et accès du chantier</li><li>Date de livraison souhaitée</li></ul></div></div><p class="actions">${cta('b2b')}</p></div>`)}
+${featuredBlock(b, true)}
+${sec('hs-real', `<div class="real-head">${titleBlock('Chantiers et pièces', 'Nos réalisations')}<p>Éléments architecturaux, moulures, façades : un aperçu du travail de l’atelier.</p><p class="more-link"><a href="${b}nos-realisations/">Toutes les réalisations →</a></p></div><div class="gallery mosaic" data-gallery data-limit="3" data-audience="b2b" data-type="photo" data-unique></div>`)}
+${whyBlock('b2b', b, true)}
+${contactBlock('b2b', b, true)}`;
+
 const pages = (aud) => {
   const pro = aud === 'b2b', b = base(aud);
   const P = {
-    '': { title: L(aud, 'Taille de pierre sur mesure à Saint-Geniès-des-Mourgues (Hérault)', 'Taille de pierre sur mesure pour les professionnels du bâtiment'), desc: pro ? 'Atelier de taille de pierre naturelle dans l’Hérault : fabrication sur mesure et à la demande, étude sur plans, pour architectes, artisans et entreprises du bâtiment.' : 'Atelier de taille de pierre naturelle à Saint-Geniès-des-Mourgues (Hérault) : fabrication sur mesure et à la demande pour votre maison et votre jardin.', schema: localBusiness, body: `
-<section class="hero"><div class="hero-text"><p class="eyebrow">${pro ? 'Architectes, artisans, entreprises, prescripteurs' : 'Pour votre maison et votre jardin'}</p>
-<h1>Nos pierres, votre projet.</h1>
-<p class="lead">${pro ? 'Spécialiste de la pierre naturelle, l’Atelier Farrusseng façonne et transforme la pierre selon vos plans et vos contraintes de chantier.' : 'Spécialiste de la pierre naturelle, l’Atelier Farrusseng façonne et transforme la pierre selon vos envies, pour votre maison et votre jardin.'}</p>
-<p><strong>Taille de pierre sur mesure et fabrication à la demande.</strong></p>
-<p class="actions">${cta(aud)}<a class="btn ghost" href="${b}nos-produits/">${L(aud, 'Voir les produits', 'Catalogue professionnel')}</a></p><div data-contact="actions"></div></div>
-${ph(pro ? 'home-b2b' : 'home-b2c', 'hero-media')}</section>
-<section><h2>${L(aud, 'Que cherchez-vous ?', 'Travailler avec l’atelier')}</h2>${pro ? pathCards([
-  [b + 'vos-projets/', 'Un chiffrage sur plans', 'Transmettez plans, cahier des charges et contraintes de chantier : l’atelier étudie la faisabilité et vous répond par un devis.', 'cta_devis'],
-  [b + 'nos-produits/', 'Le catalogue professionnel', 'Chaux, mortiers de réparation, colles : fiches techniques et références, commande en ligne dès que la boutique est ouverte.'],
-  [b + 'mon-compte/', 'Un compte professionnel', 'Retrouvez vos commandes et renouvelez-les. Le compte est activé après validation par l’atelier (SIRET).'],
-  [b + 'nos-realisations/', 'Nos réalisations', 'Éléments architecturaux, moulures, façades : un aperçu du travail de l’atelier.']]) : pathCards([
-  [b + 'vos-projets/', 'J’ai un projet sur mesure', 'Pilier, escalier, fontaine, décor… Décrivez votre idée : l’atelier l’étudie, la chiffre, puis la fabrique à la demande.', 'cta_devis'],
-  [b + 'nos-produits/', 'Je cherche un produit', 'Chaux naturelle, mortiers de réparation, colles pour revêtements : des produits pour entretenir et restaurer.'],
-  [b + 'nos-realisations/', 'Je veux m’inspirer', 'Photographies et vidéos de l’atelier : de la pierre brute à la pièce finie.']])}</section>
-<section><h2>Nos trois activités</h2><div class="activities" data-activities data-base="${b}"></div></section>
-${pro ? `<section><h2>Capacités et accompagnement</h2><ul class="cols"><li>Atelier équipé pour la transformation et la taille de la pierre</li><li>Fabrication sur mesure et production à la demande</li><li>Possibilités de personnalisation</li><li>Accompagnement des projets techniques</li><li>Commandes professionnelles et relation commerciale durable</li><li>Étude de projets spécifiques sur plans</li></ul><p class="muted">Délais, volumes et conditions : communiqués sur devis, selon votre projet.</p></section>
-<section><h2>Pour un chiffrage efficace</h2><ul class="cols"><li>Plans, coupes ou croquis cotés</li><li>Cahier des charges et type de pierre souhaité</li><li>Quantités et dimensions</li><li>Localisation et accès du chantier</li><li>Date de livraison souhaitée</li><li>SIRET et interlocuteur sur le projet</li></ul></section>` : `<section><h2>Votre projet, étape par étape</h2>${stepsList([['Vous décrivez votre projet', 'Quelques lignes, des photos, vos dimensions approximatives : pas besoin de plan.'], ['L’atelier l’étudie', 'Faisabilité, choix de la pierre, dimensions : vous recevez un devis.'], ['Fabrication à la demande', 'Taille, finitions, puis retrait à l’atelier ou livraison.']])}</section>
-<section><h2>Catégories</h2><div data-categories data-base="${b}"></div></section>`}
-<section data-featured-products hidden><h2>Produits phares</h2><div class="products" data-featured-list></div></section>
-<section class="split"><div>${ph('sur-mesure', 'video-slot')}</div><div class="copy"><h2>La pierre façonnée selon vos projets</h2>
-<p>${pro ? 'De la pièce unique à la série, nos tailleurs de pierre réalisent moulures, profils et éléments cintrés selon vos plans et vos contraintes de chantier.' : 'Un décor, une pièce sur mesure, une finition particulière : nous taillons la pierre selon votre projet, de l’étude à la réalisation.'}</p>
-<p>${cta(aud)}</p>${ph('sur-mesure-photo', 'photo-slot')}</div></section>
-<section><h2>${L(aud, 'Inspirations et réalisations', 'Réalisations')}</h2><div class="gallery" data-gallery data-limit="4" data-audience="${aud}" data-unique></div><p><a href="${b}nos-realisations/">Toutes les réalisations →</a></p></section>
-<section data-reviews hidden><h2>Avis clients</h2><div data-reviews-list></div></section>
-<section class="eco"><h2>Une approche durable</h2><p>Fabrication à la demande et valorisation de matériaux de récupération.</p></section>
-<section><h2>Commande et livraison</h2><p>${pro ? 'Retrait à l’atelier et livraison : conditions, tarifs et remises professionnelles communiqués sur devis ou avant toute validation de commande.' : 'Retrait à l’atelier et livraison : conditions et frais communiqués avant toute validation de commande.'} <a href="${b}livraison/">En savoir plus</a></p></section>
-${band(pro ? 'Un projet, un chantier, une série ?' : 'Un projet en pierre ?', pro ? 'Envoyez vos plans : l’atelier étudie votre demande et vous répond par un devis.' : 'Racontez-nous votre idée : l’atelier vous répond par un devis.', cta(aud) + `<a class="btn ghost light" href="${b}contact/">Contacter l’atelier</a>`)}
-<section><h2>Nous trouver</h2><div data-contact="full"></div></section>` },
+    '': { title: L(aud, 'Taille de pierre sur mesure à Saint-Geniès-des-Mourgues (Hérault)', 'Taille de pierre sur mesure pour les professionnels du bâtiment'), desc: pro ? 'Atelier de taille de pierre naturelle dans l’Hérault : fabrication sur mesure et à la demande, étude sur plans, pour architectes, artisans et entreprises du bâtiment.' : 'Atelier de taille de pierre naturelle à Saint-Geniès-des-Mourgues (Hérault) : fabrication sur mesure et à la demande pour votre maison et votre jardin.', schema: localBusiness, body: `${pro ? homeB2B(b) : homeB2C(b)}` },
     'nos-offres/': { title: 'Nos offres : produits et services', desc: pro ? 'Catalogue professionnel (chaux, mortiers, colles) et services de taille de pierre sur mesure et sur plans.' : 'Produits (chaux, mortiers, colles) ou fabrication de pierre naturelle sur mesure : découvrez nos deux activités.', body: `<h1>Nos offres</h1>
 <p class="lead">${pro ? 'Deux façons de travailler avec l’atelier : commander des produits référencés, ou confier une fabrication étudiée sur plans.' : 'Deux façons de faire appel à l’atelier : acheter un produit, ou faire fabriquer une pièce qui vous ressemble.'}</p>
 <div class="offers"><article class="offer"><span class="badge">Produits</span><h2>${L(aud, 'Nos produits', 'Catalogue professionnel')}</h2><p>${pro ? 'Références, normes et conditionnements : consultez les fiches techniques. Commande en ligne dès que prix, stock et livraison sont validés ; sinon, sur devis.' : 'Chaux naturelle, mortiers de réparation, colles pour revêtements. Commande en ligne lorsque les informations commerciales sont complètes ; sinon, sur devis.'}</p><a class="btn" href="${b}nos-produits/">Voir les produits</a></article>

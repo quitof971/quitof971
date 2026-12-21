@@ -45,7 +45,7 @@ $$('[data-feature]').forEach(el => {
   el.innerHTML = i.type === 'video' ? video(i) : img(i, '(max-width:760px) 90vw, 560px', el.classList.contains('hero-media'));
 });
 $$('[data-gallery]').forEach(g => {
-  let list = items.filter(i => (!g.dataset.category || i.category === g.dataset.category) && (!g.hasAttribute('data-unique') || !usedHere.has(i.id))); // data-unique : n'affiche pas les visuels déjà mis en avant sur la page
+  let list = items.filter(i => (!g.dataset.category || i.category === g.dataset.category) && (!g.dataset.type || i.type === g.dataset.type) && (!g.hasAttribute('data-unique') || !usedHere.has(i.id))); // data-unique : n'affiche pas les visuels déjà mis en avant sur la page
   if (g.dataset.limit) list = list.slice(0, +g.dataset.limit);
   const draw = (cat) => { g.innerHTML = list.filter(i => !cat || i.category === cat).map(i => `<button class="card" data-id="${esc(i.id)}" aria-label="Agrandir : ${esc(i.title)}"><div class="${i.type === 'video' ? 'play' : ''}">${i.type === 'video' ? `<img src="/media/videos/${i.file}-thumb.webp" width="320" height="569" alt="${esc(i.alt)}" loading="lazy">` : img(i)}</div><span>${esc(i.title)}</span></button>`).join(''); };
   draw();
@@ -105,6 +105,12 @@ if (cat) {
 
 // ---------- Sections éditoriales pilotées par JSON ----------
 $$('[data-activities]').forEach(el => el.innerHTML = svc.activities.map(a => `<a class="act" href="${base}${a.link}"><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></a>`).join(''));
+// Catégories de l'accueil : tuiles (B2C) ou index (B2B). Photo seulement quand un visuel réel convient et est autorisé pour l'audience.
+const CAT_PHOTO = { architecture: 'pilier-pierre-mouluree', murs: 'facade-pierre-batiment' };
+const catList = el => (el.dataset.cats || '').split(',').map(id => products.categories.find(c => c.id === id)).filter(Boolean);
+$$('[data-cat-tiles]').forEach(el => el.innerHTML = catList(el).map(c => { const m = items.find(x => x.id === CAT_PHOTO[c.id] && x.type === 'photo'); return `<a class="cat${m ? ' has-photo' : ''}" href="${el.dataset.base}nos-produits/#${c.id}">${m ? img(m, '(max-width:760px) 45vw, 260px', false) : ''}<span class="cat-name">${esc(c.name)}</span><span class="cat-go" aria-hidden="true">→</span></a>`; }).join(''));
+$$('[data-cat-index]').forEach(el => el.innerHTML = catList(el).map((c, n) => `<li><a href="${el.dataset.base}nos-produits/#${c.id}"><span class="num">${String(n + 1).padStart(2, '0')}</span><span>${esc(c.name)}</span><span aria-hidden="true">→</span></a></li>`).join(''));
+$$('[data-reasons-pick]').forEach(el => { const all = svc.reasons; el.innerHTML = el.dataset.reasonsPick.split('|').filter(r => all.includes(r)).map((r, n) => `<li><span class="num">${String(n + 1).padStart(2, '0')}</span>${esc(r)}</li>`).join(''); });
 $$('[data-categories]').forEach(el => el.innerHTML = `<ul class="chips">${products.categories.map(c => `<li><a class="btn ghost" href="${base}nos-produits/#${c.id}">${esc(c.name)}</a></li>`).join('')}</ul>`);
 $$('[data-services]').forEach(el => el.innerHTML = `<ul class="cols">${svc.services.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`);
 $$('[data-steps]').forEach(el => el.innerHTML = svc.steps.map(x => `<li>${esc(x)}</li>`).join(''));
@@ -298,4 +304,4 @@ if (q) {
 }
 
 // Menu : replié par défaut sur mobile/tablette (la bascule Particuliers|Professionnels reste toujours visible)
-{ const m = $('.menu'); if (m && matchMedia('(max-width:900px)').matches) m.open = false; }
+{ const m = $('.menu'); if (m && matchMedia('(max-width:1100px)').matches) m.open = false; }
