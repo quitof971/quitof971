@@ -117,3 +117,5 @@ nav a:hover{border-color:#999}footer{padding:34px 20px}.legal-links{line-height:
 .prod-page img{background:var(--stone)}.prod-page>div:first-child{display:grid;gap:12px;align-content:start}
 [data-buy]{background:var(--stone);padding:18px 20px;margin:18px 0}[data-buy] select{font:16px sans-serif;padding:9px;margin-top:6px;width:100%;max-width:420px;background:#fff}
 .prod dl{display:block}.prod dl dt{display:inline}
+dl.bank{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;background:var(--stone,#f3f0ea);padding:14px 18px;border-radius:6px}dl.bank dt{font-weight:600}dl.bank dd{margin:0;word-break:break-all}
+[data-methods] small{display:block;margin-left:26px;color:#555}

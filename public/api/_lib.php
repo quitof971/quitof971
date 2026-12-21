@@ -20,11 +20,31 @@ function db(): PDO {
   CREATE TABLE IF NOT EXISTS password_resets(id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id), token_hash TEXT UNIQUE NOT NULL, expires_at INTEGER NOT NULL, used_at TEXT, created_at TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS mail_outbox(id INTEGER PRIMARY KEY, to_email TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT, status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, error TEXT, created_at TEXT NOT NULL, sent_at TEXT);");
   // Migrations légères (colonnes ajoutées après la 1re version) — idempotentes.
-  foreach (['orders' => ['expires_at INTEGER', 'stock_released INTEGER NOT NULL DEFAULT 0'], 'accounts' => ['pw_changed_at INTEGER NOT NULL DEFAULT 0']] as $t => $cols) {
+  $pdo->exec("CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+  CREATE TABLE IF NOT EXISTS bank_settings(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL, updated_at TEXT, updated_by TEXT);
+  CREATE TABLE IF NOT EXISTS admin_audit(id INTEGER PRIMARY KEY, ts TEXT NOT NULL, actor TEXT NOT NULL, role TEXT, ip_hash TEXT, action TEXT NOT NULL, target TEXT, details TEXT);
+  CREATE INDEX IF NOT EXISTS audit_ts ON admin_audit(ts);
+  CREATE TABLE IF NOT EXISTS payment_notices(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), declared_at TEXT NOT NULL, amount_cents INTEGER, transfer_type TEXT, sent_on TEXT, payer_name TEXT, note TEXT, stored_name TEXT, original_name TEXT, mime TEXT, status TEXT NOT NULL DEFAULT 'déclaré', handled_by TEXT, handled_at TEXT);");
+  foreach (['orders' => ['expires_at INTEGER', 'stock_released INTEGER NOT NULL DEFAULT 0', 'payment_method TEXT', "kind TEXT NOT NULL DEFAULT 'standard'", 'schedule TEXT', 'quote_id INTEGER', 'cancel_reason TEXT', 'reminder_sent_at TEXT'],
+    'order_events' => ['internal INTEGER NOT NULL DEFAULT 0', 'actor TEXT'],
+    'payments' => ['method TEXT', 'kind TEXT', 'received_on TEXT', 'confirmed_by TEXT', 'bank_ref TEXT', 'transfer_type TEXT', 'note TEXT', 'reversed_at TEXT', 'reversed_by TEXT', 'reversal_reason TEXT'],
+    'accounts' => ['pw_changed_at INTEGER NOT NULL DEFAULT 0']] as $t => $cols) {
     $have = array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(), 'name');
     foreach ($cols as $c) if (!in_array(explode(' ', $c)[0], $have, true)) $pdo->exec("ALTER TABLE $t ADD COLUMN $c");
   }
+  // Migration unique des anciens libellés de statut vers les 10 statuts de commande (v2).
+  if (($pdo->query("SELECT v FROM meta WHERE k='schema'")->fetchColumn() ?: '1') < '2') {
+    $map = ['en attente de paiement' => 'En attente de paiement', 'payée (TEST)' => 'Paiement intégral reçu', 'payée' => 'Paiement intégral reçu', 'en préparation' => 'En cours de fabrication ou de préparation', 'prête' => 'Prête pour retrait', 'expédiée' => 'En cours de livraison', 'livrée' => 'Terminée', 'annulée' => 'Annulée', 'devis transport' => 'En attente de validation', 'paiement reçu — stock indisponible' => 'En attente de validation', 'expirée' => 'Annulée'];
+    $pdo->beginTransaction();
+    foreach ($map as $a => $b) { $q = $pdo->prepare('UPDATE orders SET status=? WHERE status=?'); $q->execute([$b, $a]); $q = $pdo->prepare('UPDATE order_events SET status=? WHERE status=?'); $q->execute([$b, $a]); }
+    $pdo->exec("UPDATE orders SET cancel_reason='expirée' WHERE id IN (SELECT order_id FROM order_events WHERE note LIKE 'Réservation expirée%')");
+    $pdo->exec("INSERT INTO meta(k,v) VALUES('schema','2') ON CONFLICT(k) DO UPDATE SET v='2'"); $pdo->commit();
+  }
   return $pdo;
+}
+// Journal d'audit des actions d'administration (qui, quand, quoi — jamais de mot de passe ni d'IBAN complet).
+function audit(string $actor, ?string $role, string $action, ?string $target = null, $details = null): void {
+  try { db()->prepare('INSERT INTO admin_audit(ts,actor,role,ip_hash,action,target,details) VALUES(?,?,?,?,?,?,?)')->execute([gmdate('c'), $actor, $role, substr(hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '0', (string)(cfg('admin_password_hash') ?: 'salt')), 0, 12), $action, $target, $details === null ? null : (is_string($details) ? $details : json_encode($details, JSON_UNESCAPED_UNICODE))]); } catch (Throwable $e) { error_log('audit: ' . $e->getMessage()); }
 }
 function json_out(array $d, int $code = 200): never { http_response_code($code); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 function clean(?string $s, int $max = 2000): string { $s = trim((string)$s); $s = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', $s) ?? ''; return mb_substr($s, 0, $max); }
@@ -35,6 +55,10 @@ function rate_limited(string $bucket, int $max, int $window): bool {
   if ((int)$s->fetchColumn() >= $max) return true;
   $p->prepare('INSERT INTO rate_limit(k,ts) VALUES(?,?)')->execute([$k, time()]); return false;
 }
+// Variante « échecs seulement » : rl_blocked() lit sans compter ; rl_hit() enregistre un échec.
+function rl_key(string $bucket): string { return $bucket . ':' . hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '0', (string)(cfg('admin_password_hash') ?: 'salt')); }
+function rl_blocked(string $bucket, int $max, int $window): bool { $s = db()->prepare('SELECT COUNT(*) FROM rate_limit WHERE k=? AND ts>?'); $s->execute([rl_key($bucket), time() - $window]); return (int)$s->fetchColumn() >= $max; }
+function rl_hit(string $bucket): void { db()->prepare('INSERT INTO rate_limit(k,ts) VALUES(?,?)')->execute([rl_key($bucket), time()]); }
 // Envoi bas niveau. mail_transport : 'mail' (fonction mail() du serveur, défaut) ou 'log' (DÉVELOPPEMENT : écrit un .eml dans storage/mail-dev, rien n'est envoyé).
 function send_mail(string $to, string $subject, string $body): bool {
   if (!cfg('mail_enabled') || !$to || preg_match('/[\r\n]/', $to . $subject)) return false;

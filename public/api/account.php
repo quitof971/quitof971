@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/_lib.php';
+require __DIR__ . '/_lib.php'; require __DIR__ . '/_orders.php';
 // Espace client facultatif. B2C : actif immédiatement. B2B : en attente de validation par l'atelier avant connexion.
 header('Cache-Control: no-store');
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($_SERVER['HTTP_X_AF'] ?? '') !== '1') json_out(['ok' => false, 'error' => 'Requête invalide.'], 400);
@@ -51,6 +51,6 @@ if ($act === 'logout') { session_destroy(); json_out(['ok' => true]); }
 $aid = (int)($_SESSION['acc'] ?? 0); $s = $pdo->prepare("SELECT * FROM accounts WHERE id=? AND status='active'"); $s->execute([$aid]); $a = $s->fetch();
 if ($a && (int)($_SESSION['v'] ?? -1) !== (int)$a['pw_changed_at']) { session_destroy(); $a = false; } // version du mot de passe changée depuis : session ancienne invalidée
 if (!$a) json_out(['ok' => false, 'error' => 'Non connecté.'], 401);
-if ($act === 'me') { $o = $pdo->prepare('SELECT reference,status,total,test,created_at,items FROM orders WHERE account_id=? ORDER BY id DESC LIMIT 100'); $o->execute([$aid]);
-  json_out(['ok' => true, 'account' => ['email' => $a['email'], 'profile' => $a['profile'], 'firstname' => $a['firstname'], 'lastname' => $a['lastname'], 'company' => $a['company']], 'orders' => array_map(fn($r) => ['reference' => $r['reference'], 'status' => $r['status'], 'total' => $r['total'], 'test' => (bool)$r['test'], 'created' => $r['created_at'], 'items' => array_map(fn($l) => ['id' => $l['id'], 'variant' => $l['variant'] ?? null, 'name' => $l['name'], 'qty' => $l['qty']], json_decode($r['items'], true))], $o->fetchAll())]); }
+if ($act === 'me') { $o = $pdo->prepare('SELECT id,reference,status,total,test,created_at,items,payment_method,tracking_token,cancel_reason FROM orders WHERE account_id=? ORDER BY id DESC LIMIT 100'); $o->execute([$aid]);
+  json_out(['ok' => true, 'account' => ['email' => $a['email'], 'profile' => $a['profile'], 'firstname' => $a['firstname'], 'lastname' => $a['lastname'], 'company' => $a['company']], 'orders' => array_map(fn($r) => ['reference' => $r['reference'], 'status' => $r['status'], 'total' => $r['total'], 'method' => $r['payment_method'], 'paid' => order_paid_cents($pdo, (int)$r['id']) / 100, 'token' => $r['tracking_token'], 'cancelReason' => $r['cancel_reason'], 'test' => (bool)$r['test'], 'created' => $r['created_at'], 'items' => array_map(fn($l) => ['id' => $l['id'], 'variant' => $l['variant'] ?? null, 'name' => $l['name'], 'qty' => $l['qty']], json_decode($r['items'], true))], $o->fetchAll())]); }
 json_out(['ok' => false, 'error' => 'Action inconnue.'], 400);

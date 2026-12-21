@@ -3,22 +3,24 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/api/_lib.php';
 require __DIR__ . '/_lib.php';
 require dirname(__DIR__) . '/api/_orders.php';
+require __DIR__ . '/_pay.php'; require __DIR__ . '/_views.php';
 // Administration : session sécurisée, CSRF, désactivée si aucun mot de passe n'est configuré. Aucune suppression de produit (archivage = brouillon).
 header('X-Frame-Options: DENY'); header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'self'; frame-ancestors 'none'");
 session_name('af_admin'); session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS']), 'path' => '/admin']); session_start();
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$hash = (string)cfg('admin_password_hash');
+$hash = (string)(admin_users()[0]['hash'] ?? '');
 if ($hash === '') { http_response_code(503); echo '<!doctype html><meta charset="utf-8"><title>Administration</title><p>Administration désactivée : aucun mot de passe configuré (voir config.example.php).</p>'; exit; }
 $msg = ''; $err = '';
 if (!empty($_SESSION['u']) && ($_GET['logout'] ?? '') === '1' && hash_equals($_SESSION['csrf'], (string)($_GET['t'] ?? ''))) { session_destroy(); header('Location: /admin/'); exit; }
 if (($_POST['do'] ?? '') === 'login') {
   if (rate_limited('login', 8, 900)) $err = 'Trop de tentatives, patientez.';
-  elseif (hash_equals((string)cfg('admin_user', 'admin'), (string)($_POST['user'] ?? '')) && password_verify((string)($_POST['pw'] ?? ''), $hash)) { session_regenerate_id(true); $_SESSION['u'] = 1; $_SESSION['csrf'] = bin2hex(random_bytes(16)); header('Location: /admin/'); exit; }
-  else $err = 'Identifiants incorrects.';
+  else { $a = admin_find((string)($_POST['user'] ?? '')); $good = $a && password_verify((string)($_POST['pw'] ?? ''), (string)$a['hash']) && (($a['totp'] ?? '') === '' || totp_ok((string)$a['totp'], (string)($_POST['totp'] ?? '')));
+    if ($good) { session_regenerate_id(true); $_SESSION['u'] = 1; $_SESSION['user'] = $a['user']; $_SESSION['role'] = in_array($a['role'] ?? 'owner', array_keys(ROLE_CAPS), true) ? $a['role'] : 'staff'; $_SESSION['csrf'] = bin2hex(random_bytes(16)); audit((string)$a['user'], $_SESSION['role'], 'connexion'); header('Location: /admin/'); exit; }
+    audit((string)($_POST['user'] ?? '?') !== '' ? mb_substr((string)$_POST['user'], 0, 40) : '?', null, 'connexion-echec'); $err = 'Identifiants incorrects.'; }
 }
 if (empty($_SESSION['u'])) { ?>
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connexion — Administration</title><link rel="stylesheet" href="/assets/style.css">
-<main><h1>Administration</h1><form method="post" class="quote"><input type="hidden" name="do" value="login"><label>Identifiant<input name="user" autocomplete="username" required></label><label>Mot de passe<input type="password" name="pw" autocomplete="current-password" required></label><button class="btn">Connexion</button><p role="alert"><?= $h($err) ?></p></form></main></html>
+<main><h1>Administration</h1><form method="post" class="quote"><input type="hidden" name="do" value="login"><label>Identifiant<input name="user" autocomplete="username" required></label><label>Mot de passe<input type="password" name="pw" autocomplete="current-password" required></label><label>Code à 6 chiffres (si activé sur le compte)<input name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label><button class="btn">Connexion</button><p role="alert"><?= $h($err) ?></p></form></main></html>
 <?php exit; }
 $csrf = $_SESSION['csrf']; $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($post && !hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) { http_response_code(403); exit('Jeton CSRF invalide (fichier trop volumineux pour le serveur ?).'); }
@@ -34,7 +36,9 @@ if (($_GET['dlo'] ?? '') !== '') {
   $s = $pdo->prepare('SELECT f.*, o.reference FROM order_files f JOIN orders o ON o.id=f.order_id WHERE f.id=?'); $s->execute([(int)$_GET['dlo']]); $f = $s->fetch();
   $p = $f ? storage_dir() . '/uploads/' . $f['reference'] . '/' . basename($f['stored_name']) : ''; if (!$f || !is_file($p)) { http_response_code(404); exit; }
   header('Content-Type: ' . $f['mime']); header('X-Content-Type-Options: nosniff'); header('Content-Disposition: attachment; filename="' . preg_replace('/[^\w.\-]/', '_', $f['original_name']) . '"'); readfile($p); exit; }
-if (($_GET['export'] ?? '') === 'csv') {
+if (($_GET['export'] ?? '') === 'accounting') export_accounting($pdo, preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['from'] ?? '')) ? $_GET['from'] : gmdate('Y-01-01'), preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['to'] ?? '')) ? $_GET['to'] : gmdate('Y-12-31'));
+if (($_GET['export'] ?? '') === 'orders') export_orders($pdo);
+if (($_GET['export'] ?? '') === 'csv') { need('export');
   header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="crm-export-' . gmdate('Ymd') . '.csv"');
   $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF"); fputcsv($o, ['reference', 'profil', 'statut', 'creation', 'email', 'prenom', 'nom', 'telephone', 'societe', 'projet', 'prochaine_action', 'date_action', 'consentement']);
   foreach ($pdo->query('SELECT q.*, c.email,c.firstname,c.lastname,c.phone,c.company,c.consent_at FROM quotes q JOIN contacts c ON c.id=q.contact_id ORDER BY q.id DESC') as $r) { $p = json_decode($r['payload'], true) ?: []; $cell = fn($v) => preg_match('/^[=+\-@]/', (string)$v) ? "'" . $v : $v; fputcsv($o, array_map($cell, [$r['reference'], $r['profile'], $r['status'], $r['created_at'], $r['email'], $r['firstname'], $r['lastname'], $r['phone'], $r['company'], $p['projectType'] ?? '', $r['next_action'], $r['next_action_date'], $r['consent_at']])); } exit; }
@@ -47,15 +51,14 @@ try {
     $pdo->prepare('UPDATE quotes SET status=?, next_action=?, next_action_date=?, updated_at=? WHERE id=?')->execute([$st, clean($_POST['next_action'] ?? '', 300), $d, gmdate('c'), (int)$_POST['id']]);
     $pdo->prepare('UPDATE contacts SET last_contact=? WHERE id=(SELECT contact_id FROM quotes WHERE id=?)')->execute([gmdate('c'), (int)$_POST['id']]); $msg = 'Demande mise à jour.';
   }
-  if ($post && $do === 'order') {
-    $o = $pdo->prepare('SELECT * FROM orders WHERE id=?'); $o->execute([(int)$_POST['id']]); $o = $o->fetch(); if (!$o) throw new RuntimeException('Commande introuvable.');
-    $ok = ['en attente de paiement', 'payée (TEST)', 'payée', 'en préparation', 'prête', 'expédiée', 'livrée', 'annulée', 'devis transport', 'paiement reçu — stock indisponible']; $ns = (string)($_POST['status'] ?? '');
-    if (!in_array($ns, $ok, true)) throw new RuntimeException('Statut invalide.');
-    if ($ns === 'payée' && $o['payment_status'] !== 'paid') throw new RuntimeException('« payée » ne peut venir que d’une confirmation du prestataire de paiement.');
-    if (in_array($o['status'], ['annulée', 'expirée'], true) && $ns !== $o['status']) throw new RuntimeException('Une commande annulée ou expirée ne peut pas être rouverte (stock déjà restitué).');
-    $released = $ns === 'annulée' && $o['status'] !== 'annulée' ? release_order_stock($pdo, $o) : false;
-    if ($ns !== $o['status']) { $note = clean($_POST['note'] ?? '', 300); order_event($pdo, (int)$o['id'], $ns, $note); $m = in_array($ns, ['en préparation', 'prête', 'expédiée', 'livrée', 'annulée'], true) ? mail_order_status($o, $ns, $note) : null; $msg = 'Commande mise à jour' . ($released ? ' (stock restitué)' : '') . ($m === null ? '.' : ($m ? ' ; client prévenu par e-mail.' : ' ; e-mail client NON envoyé (voir l’onglet E-mails).')); }
-  }
+  if ($post && $do === 'order') $msg = post_status($pdo, $_POST);
+  if ($post && $do === 'validate') $msg = post_validate($pdo, $_POST);
+  if ($post && $do === 'payment') $msg = post_payment($pdo, $_POST);
+  if ($post && $do === 'reverse') $msg = post_reverse($pdo, $_POST);
+  if ($post && $do === 'cancel') $msg = post_cancel($pdo, $_POST);
+  if ($post && $do === 'custom') $msg = post_custom($pdo, $_POST);
+  if ($post && $do === 'bank') $msg = save_bank($pdo, $_POST);
+  if ($post && $do === 'notice') { need('payments'); $pdo->prepare("UPDATE payment_notices SET status=?, handled_by=?, handled_at=? WHERE id=? AND status='déclaré'")->execute(['non retrouvé', actor(), gmdate('c'), (int)$_POST['nid']]); audit(actor(), $_SESSION['role'], 'signalement-classe', (string)(int)$_POST['nid'], 'non retrouvé sur le relevé'); $msg = 'Signalement classé « non retrouvé » (aucun effet sur la commande).'; }
   if ($post && $do === 'account') {
     $st = in_array($_POST['status'] ?? '', ['active', 'pending', 'suspended'], true) ? $_POST['status'] : 'pending'; $before = $pdo->prepare('SELECT * FROM accounts WHERE id=?'); $before->execute([(int)$_POST['id']]); $acc = $before->fetch(); $pdo->prepare('UPDATE accounts SET status=? WHERE id=?')->execute([$st, (int)$_POST['id']]); $msg = 'Compte mis à jour.';
     if ($acc && $acc['status'] === 'pending' && $st === 'active') { $sp = $acc['profile'] === 'B2B' ? 'professionnels' : 'particuliers'; $msg .= queue_mail($acc['email'], 'Votre compte est activé — Atelier Farrusseng', "Bonjour,\n\nVotre compte est activé. Vous pouvez vous connecter : " . site_url("$sp/mon-compte/") . "\n\nAtelier Farrusseng", 'account_activated') ? ' Client prévenu par e-mail.' : ' E-mail au client NON envoyé (voir l’onglet E-mails).'; }
@@ -154,10 +157,10 @@ try {
 $tab = $_GET['tab'] ?? 'quotes';
 $f = function (string $label, string $name, $v = '', string $type = 'text', string $x = '') use ($h) { return '<label>' . $h($label) . '<input type="' . $type . '" name="' . $h($name) . '" value="' . $h($v) . '" ' . $x . '></label>'; };
 $ta = function (string $label, string $name, $v = '', int $rows = 4) use ($h) { return '<label>' . $h($label) . '<textarea name="' . $h($name) . '" rows="' . $rows . '">' . $h($v) . '</textarea></label>'; };
-$tabs = ['quotes' => 'Demandes / CRM', 'products' => 'Produits', 'categories' => 'Catégories', 'orders' => 'Commandes', 'accounts' => 'Comptes', 'media' => 'Médias', 'mail' => 'E-mails', 'settings' => 'Paramètres', 'content' => 'Contenus', 'diagnostic' => 'Diagnostic hébergement', 'advanced' => 'Avancé (JSON)'];
+$tabs = ['quotes' => 'Demandes / CRM', 'products' => 'Produits', 'categories' => 'Catégories', 'orders' => 'Commandes', 'transfer' => 'Virement', 'audit' => 'Journal', 'accounts' => 'Comptes', 'media' => 'Médias', 'mail' => 'E-mails', 'settings' => 'Paramètres', 'content' => 'Contenus', 'diagnostic' => 'Diagnostic hébergement', 'advanced' => 'Avancé (JSON)'];
 ?><!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration — Atelier Farrusseng</title><link rel="stylesheet" href="/assets/style.css">
 <style>table{border-collapse:collapse;width:100%;font:14px sans-serif}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}textarea.json{width:100%;min-height:60vh;font:13px monospace}.tabs a{margin-right:14px}.tabs a[aria-current]{font-weight:700}.err{background:#fde8e8;border-left:4px solid #b00;padding:10px 14px;font:15px sans-serif}form.quote{max-width:820px}fieldset{border:1px solid #ccc;margin:12px 0}.thumbs{display:flex;flex-wrap:wrap;gap:10px}.thumbs label{display:block;font:12px sans-serif}.thumbs img{width:70px;height:90px;object-fit:cover}.item{border:1px solid #ddd;padding:12px;margin:12px 0;display:grid;grid-template-columns:110px 1fr;gap:14px}</style>
-<main><h1>Administration</h1><p class="tabs"><?php foreach ($tabs as $k => $l) echo '<a href="?tab=' . $k . '"' . ($tab === $k || ($tab === 'product' && $k === 'products') ? ' aria-current="page"' : '') . '>' . $h($l) . '</a>'; ?><a href="?export=csv">Export CSV</a><a href="?logout=1&amp;t=<?= $h($csrf) ?>">Déconnexion</a></p>
+<main><h1>Administration</h1><p class="tabs"><?php foreach ($tabs as $k => $l) echo '<a href="?tab=' . $k . '"' . ($tab === $k || ($tab === 'product' && $k === 'products') ? ' aria-current="page"' : '') . '>' . $h($l) . '</a>'; ?><a href="?export=csv">Export CRM</a><a href="?logout=1&amp;t=<?= $h($csrf) ?>">Déconnexion</a></p>
 <?php if ($msg) echo '<p class="notice" role="status">' . $h($msg) . '</p>'; if ($err) echo '<p class="err" role="alert">' . $h($err) . '</p>';
 
 if ($tab === 'quotes') {
@@ -173,19 +176,9 @@ if ($tab === 'quotes') {
   <?= $f('Prochaine action', 'next_action', $r['next_action']) ?><?= $f('Date', 'next_date', $r['next_action_date'], 'date') ?><button class="btn">Mettre à jour</button></form></details><?php }
 }
 
-elseif ($tab === 'orders') {
-  $rows = $pdo->query('SELECT * FROM orders ORDER BY id DESC LIMIT 200')->fetchAll(); echo '<p class="muted">' . count($rows) . ' commande(s). Les commandes TEST ne correspondent à aucun paiement réel.</p>';
-  foreach ($rows as $o) { $c = json_decode($o['customer'], true); $it = json_decode($o['items'], true); $x = json_decode($o['extra'] ?? '{}', true) ?: []; $fs = $pdo->prepare('SELECT * FROM order_files WHERE order_id=?'); $fs->execute([$o['id']]); $ev = $pdo->prepare('SELECT * FROM order_events WHERE order_id=? ORDER BY id'); $ev->execute([$o['id']]); ?>
-  <details><summary><strong><?= $h($o['reference']) ?></strong><?= $o['test'] ? ' <mark>TEST</mark>' : '' ?> — <?= $h($o['profile']) ?> — <?= $h($c['firstname'] . ' ' . $c['lastname']) ?> — <?= $h($o['status']) ?> — <?= $o['total'] === null ? 'à chiffrer' : $h(number_format((float)$o['total'], 2, ',', ' ')) . ' € TTC' ?> — <?= $h(substr($o['created_at'], 0, 10)) ?></summary>
-  <p><?= $h($o['email']) ?> · <?= $h($c['phone']) ?> · Paiement : <?= $h($o['payment_status']) ?> · Livraison : <?= $h($o['delivery_mode']) ?> <?= $h($o['delivery_zone']) ?> (<?= $o['delivery_fee'] === null ? 'à chiffrer' : $h($o['delivery_fee']) . ' €' ?>) · Confirmation client : <?= $o['confirmation_sent'] ? 'envoyée' : 'non envoyée' ?></p>
-  <table><tbody><?php foreach ($it as $l) echo '<tr><td>' . $h($l['name']) . ' ' . $h($l['reference'] ?? '') . '</td><td>× ' . (int)$l['qty'] . '</td><td>' . $h(number_format($l['unit_cents'] / 100, 2, ',', ' ')) . ' €</td></tr>'; ?></tbody></table>
-  <p>Facturation : <?= $h(implode(', ', json_decode($o['billing'], true))) ?><br>Livraison : <?= $o['shipping'] ? $h(implode(', ', json_decode($o['shipping'], true))) : '—' ?></p>
-  <dl><?php foreach ($x as $k => $v) if ($v !== '') echo '<dt>' . $h($k) . '</dt><dd>' . $h($v) . '</dd>'; ?></dl>
-  <?php foreach ($fs->fetchAll() as $fl) echo '<p><a href="?dlo=' . (int)$fl['id'] . '">' . $h($fl['original_name']) . '</a></p>'; ?>
-  <ul><?php foreach ($ev->fetchAll() as $e) echo '<li>' . $h(substr($e['ts'], 0, 16)) . ' — ' . $h($e['status']) . ' ' . $h($e['note']) . '</li>'; ?></ul>
-  <form method="post" class="quote"><input type="hidden" name="csrf" value="<?= $h($csrf) ?>"><input type="hidden" name="do" value="order"><input type="hidden" name="id" value="<?= (int)$o['id'] ?>">
-  <label>Statut<select name="status"><?php foreach (['en attente de paiement', 'payée (TEST)', 'payée', 'en préparation', 'prête', 'expédiée', 'livrée', 'devis transport', 'annulée'] as $s) echo '<option' . ($s === $o['status'] ? ' selected' : '') . '>' . $s . '</option>'; ?></select></label><?= $f('Note (visible au suivi)', 'note') ?><button class="btn ghost">Mettre à jour</button></form></details><?php }
-}
+elseif ($tab === 'orders') view_orders($pdo, $h, $csrf, $f);
+elseif ($tab === 'transfer') view_transfer($h, $csrf, $f);
+elseif ($tab === 'audit') view_audit($h);
 elseif ($tab === 'accounts') { $rows = $pdo->query('SELECT * FROM accounts ORDER BY id DESC LIMIT 200')->fetchAll(); echo '<p class="muted">Les comptes professionnels doivent être validés avant connexion. Vérifiez SIRET et société avant d’activer.</p><table><thead><tr><th>Compte</th><th>Profil</th><th>Statut</th><th></th></tr></thead><tbody>';
   foreach ($rows as $a) { echo '<tr><td>' . $h($a['email']) . '<br>' . $h($a['firstname'] . ' ' . $a['lastname']) . ' ' . $h($a['company']) . ' ' . $h($a['siret']) . '</td><td>' . $h($a['profile']) . '</td><td>' . $h($a['status']) . '</td><td><form method="post"><input type="hidden" name="csrf" value="' . $h($csrf) . '"><input type="hidden" name="do" value="account"><input type="hidden" name="id" value="' . (int)$a['id'] . '"><select name="status" aria-label="Statut du compte">'; foreach (['active' => 'Actif', 'pending' => 'En attente', 'suspended' => 'Suspendu'] as $k => $l) echo '<option value="' . $k . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . $l . '</option>'; echo '</select> <button class="btn ghost">OK</button></form></td></tr>'; } echo '</tbody></table>'; }
 elseif ($tab === 'products') { $P = load_json('products'); $cn = array_column($P['categories'], 'name', 'id'); ?>

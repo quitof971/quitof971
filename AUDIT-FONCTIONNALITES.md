@@ -3,6 +3,27 @@
 Légende : ✅ terminée et testée · 🟡 développée, non testée · 🟠 partielle · ❌ non développée · ⏳ en attente de données · 🔒 bloquée techniquement.
 Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `curl` contre `php -S` (PHP 8.3 + SQLite). Aucun test sur Hostinger.
 
+## Paiement par virement bancaire (B2C et B2B) — ajouté
+
+| Exigence | État | Détail |
+|---|---|---|
+| Virement comme moyen de paiement (sans prestataire externe) | ✅ (TEST) | `payment_method = bank_transfer` ; choix affiché au paiement ; aucun Stripe ni autre prestataire intégré |
+| Référence unique par commande, récapitulatif, instructions | ✅ | référence `CMD-AAAA-XXXXXX` à indiquer en libellé ; écran de confirmation + e-mail d'instructions (récapitulatif, échéancier, montant à virer, délai de réservation) ; mention virement classique / instantané (seulement si l'atelier l'accepte) |
+| Affichage sécurisé des coordonnées | ✅ | stockées en base privée (`storage/`), jamais dans le dépôt ni `public/data` ; servies uniquement avec référence + jeton de suivi (pas avec le seul e-mail), seulement tant qu'un solde est dû |
+| Coordonnées configurables, authentification renforcée, journalisation | ✅ | onglet « Virement » : rôle `owner` + ré-authentification (mot de passe + code TOTP si configuré) + IBAN validé (clé de contrôle) + case de confirmation si l'IBAN change + alerte e-mail + journal d'audit (IBAN masqué) |
+| 10 statuts exigés | ✅ | Commande reçue · En attente de validation · En attente de paiement · Acompte reçu · Paiement intégral reçu · En cours de fabrication ou de préparation · Prête pour retrait · En cours de livraison · Terminée · Annulée ; anciens statuts migrés automatiquement |
+| Confirmation manuelle d'encaissement par administrateurs autorisés | ✅ | rôles `owner`/`finance` seulement, ré-authentification à chaque confirmation, case « vu sur le relevé », montant ≤ solde, pas de date future, doublon de référence bancaire refusé |
+| Preuve de virement client ≠ encaissement | ✅ | « Signaler mon virement » (+ justificatif facultatif) = information ; ne change ni statut ni solde (testé) |
+| Historique des validations | ✅ | registre `payments` (qui, quand, montant, type, référence bancaire) ; annulation d'écriture = marquage (jamais de suppression) + motif ; journal d'audit |
+| Notification client à la confirmation | ✅ | e-mail « paiement reçu / partiel » (journalisé en dev ; envoi réel non testé) |
+| Impayés, expiration configurable, restitution du stock | ✅ | durée en jours (onglet Virement, **aucune valeur imposée**) ; expiration → « Annulée » (motif expirée) + stock restitué une fois ; rappel automatique optionnel (`cron-expire.php`) ; filtres « impayées » et « signalés » |
+| Acompte / solde / paiements partiels (sur mesure) | ✅ | commande sur mesure créée par l'atelier avec échéancier libre (montants et dates saisis par l'atelier) ; solde payable pendant la fabrication ; « Terminée » refusé tant que le solde manque (dérogation journalisée) |
+| Suivi côté espace client | ✅ | page de suivi + « Mon compte » : statut, reçu / reste, échéancier, coordonnées |
+| Export comptable | ✅ | CSV (`;`, UTF-8) du journal des encaissements + export des commandes, rôles `owner`/`finance`, anti-injection de formules |
+| Architecture carte conservée, e-commerce existant intact | ✅ | `payment_mode`, webhook HMAC, paiement TEST inchangés (le webhook ne peut pas payer une commande virement) |
+| Boutique en TEST jusqu'à validation | ✅ | `bank_mode=live` exige coordonnées complètes, « conditions validées » cochées et TOTP ; défaut `off` |
+| Valeurs commerciales (IBAN, acompte, délais) | ⏳ | **non inventées** : à fournir par l'atelier (voir TODO.md) |
+
 ## Décisions techniques
 - **Pile : HTML statique généré (`scripts/build.mjs`) + PHP 8 + SQLite.** Choix justifié : compatible hébergement mutualisé Hostinger (PHP/PDO), pas de service Node à maintenir, une seule infrastructure. À vérifier sur l'abonnement réel (PDO SQLite, `mail()`/SMTP, droits d'écriture de `public/data` et `storage/`). MySQL possible en remplaçant `db()`.
 - **Stockage privé** : `storage/` (base SQLite, pièces jointes, sauvegardes, `config.local.php`) hors dossier public et **ignoré par git** (dépôt **public**).
@@ -35,7 +56,7 @@ Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `
 | 29 | SEO local : titres/descriptions par espace, `areaServed` (zones commerciales déclarées), fil d'Ariane, Open Graph, fichier de vérification Search Console (`gsc.php`, nom saisi en admin) | 🟡 | généré et vérifié localement ; **validateurs externes non passés** (Rich Results, Search Console) |
 | 30 | GA4 : événements sans donnée personnelle (`generate_lead`, `add_to_cart`, `cta_devis`…), après consentement | 🟡 | identifiant GA4 non fourni ; rien n'est chargé tant qu'il est vide ; `purchase` volontairement **non émis** en mode test |
 | 33 | Compatibilité Hostinger : diagnostic admin + `scripts/check-hosting.php` (PHP, extensions, GD WebP/AVIF, droits, stockage hors racine web, limites d'upload, e-mail, HTTPS, .htaccess) | 🟡 | contrôles écrits et exécutés **ici seulement** ; à relancer sur la préproduction Hostinger |
-| 15 | Paiement sécurisé | 🟠 | **aucun prestataire choisi** : paiement SIMULÉ (`payment_mode=test`, bandeau « MODE TEST », statut « payée (TEST) », jamais confondu avec « payée ») ; réception de notifications prestataire générique (HMAC-SHA256, montant vérifié, idempotence) testée avec un faux prestataire ; **aucun adaptateur réel (Stripe, Mollie, PayPlug…) ni page de paiement hébergée**. Aucune donnée bancaire n'est jamais manipulée |
+| 15 | Paiement sécurisé | 🟠 | **aucun prestataire choisi** : paiement SIMULÉ (`payment_mode=test`, bandeau « MODE TEST », statut « Paiement intégral reçu » (TEST), jamais confondu avec « payée ») ; réception de notifications prestataire générique (HMAC-SHA256, montant vérifié, idempotence) testée avec un faux prestataire ; **aucun adaptateur réel (Stripe, Mollie, PayPlug…) ni page de paiement hébergée**. Aucune donnée bancaire n'est jamais manipulée |
 | 15 | Espace client facultatif | ✅ | inscription, connexion (sessions, mots de passe hachés), historique, renouvellement ; limites : e-mail de compte non vérifié donc seules les commandes passées connecté sont rattachées ; pas de réinitialisation de mot de passe ❌ |
 | 16 | Commander B2B : société, SIRET, TVA, responsable, chantier, bon de commande + plans joints, prix HT/TTC, historique, renouvellement | ✅ (mode TEST) | testé ; HT affiché seulement si le taux de TVA est renseigné (prix = TTC) |
 | 16 | Comptes professionnels avec validation | ✅ | inscription « en attente », connexion refusée, activation en administration |
@@ -80,4 +101,5 @@ Tests réalisés : navigateur Chromium (Playwright, bureau + mobile 390 px) et `
 - Les gabarits d'e-mails sont du texte brut ; pas de HTML ni de pièce jointe (facture, bon de commande).
 - `public/data/_layout.json` est généré par `scripts/build.mjs` : relancer `node scripts/build.mjs` après toute modification de l'en-tête, du pied de page ou des pages statiques.
 - Pages statiques : les zones commerciales du JSON-LD sont lues dans `site.json` **au moment du build**.
+- Multi-utilisateurs/TOTP : implémentés pour le virement (rôles owner/finance/staff, TOTP RFC 6238) mais sans interface de gestion des comptes (configuration dans `config.local.php`) ; pas de page de gestion de mot de passe admin.
 - Hostinger, envoi d'e-mails réels, GA4 réel, génération AVIF, prestataire de paiement : non testés.

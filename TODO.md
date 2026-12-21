@@ -25,6 +25,17 @@
 - Durée de réservation du stock avant paiement : 60 min par défaut — à valider (Paramètres).
 - Créer sur l'hébergement la tâche planifiée `php scripts/cron-expire.php` (toutes les 15 min).
 
+## Paiement par virement — à fournir / valider par l'atelier (rien n'est inventé)
+- [ ] Coordonnées bancaires réelles (titulaire, IBAN, BIC) : à saisir **uniquement** dans l'admin (onglet Virement) — jamais dans le dépôt.
+- [ ] Durée de réservation du stock en attente de virement (jours) ; rappel avant expiration (heures) ou aucun.
+- [ ] Conditions d'acompte / solde pour les fabrications sur mesure (montants, éventuels pourcentages, échéances) et règle de lancement de fabrication (après acompte ou paiement intégral).
+- [ ] Commandes à valider manuellement avant paiement (B2C / B2B) ?
+- [ ] Virement instantané accepté par la banque de l'atelier ?
+- [ ] Texte des CGV / conditions commerciales B2B sur le paiement par virement (délais, pénalités, remboursement) : à faire rédiger/valider (aucun texte juridique inventé).
+- [ ] Créer les comptes admin (`admin_users` dans `config.local.php`) avec TOTP, rôles owner / finance / staff ; passer `bank_mode` à `live` seulement après validation des conditions.
+- [ ] Test d'e-mail réel (instructions, paiement reçu, rappel) sur l'hébergement ; cron toutes les 15 min : `php scripts/cron-expire.php`.
+- [ ] TVA : taux à confirmer pour l'export comptable (colonne « non configuré » tant que vide).
+
 ## Administration — à faire côté hébergement / client
 - Hostinger : relever `upload_max_filesize` / `post_max_size` (vidéos), vérifier l'extension GD (WebP/AVIF) et les droits d'écriture de `public/data/`, `public/media/`, `storage/`.
 - Vidéos : préparer en MP4 H.264 + une affiche (image extraite) avant envoi ; photos couleur-critiques : traiter avec `scripts/optimize-media.py`.

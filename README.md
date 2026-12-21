@@ -22,3 +22,8 @@ php scripts/check-hosting.php          # diagnostic de compatibilité hébergeme
 php scripts/cron-expire.php            # à planifier (cron) : expire les commandes non payées et restitue le stock
 ```
 Prévisualisation locale : `php -S localhost:8123 -t public scripts/dev-router.php`. Les captures de contrôle (ordinateur + mobile) se régénèrent localement dans `previsualisation/` (dossier ignoré par git).
+
+
+## Paiement par virement bancaire
+
+Moyen de paiement principal prévu (aucun prestataire externe). Activation : `bank_mode` (`off`/`test`/`live`) dans `storage/config.local.php`, coordonnées et règles dans l'admin (onglet **Virement**, réservé au rôle `owner`, avec ré-authentification et journal d'audit). Un virement n'est jamais considéré comme reçu sans confirmation manuelle d'un administrateur `owner`/`finance` ; un justificatif client est une simple information. Les coordonnées bancaires vivent uniquement en base privée (`storage/app.sqlite`). Rappels et expiration : `php scripts/cron-expire.php` (cron).
