@@ -70,7 +70,7 @@ const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
 const card = p => `<article class="prod"><span class="badge">${esc(fam(p.family))}</span><h3><a href="${base}nos-produits/${esc(p.id)}/">${esc(p.name)}</a></h3>
   ${p.images?.length ? `<img class="pimg" src="/media/photos/${esc(p.images[0])}-480.webp" alt="${esc(p.name)}" loading="lazy">` : '<div class="noimg" role="img" aria-label="Photographie à venir">Photo à venir</div>'}<p>${esc(p.description)}</p>
   <dl>${aud === 'b2b' ? row('Réf.', p.reference) + row('Norme', p.standard) + row('Conditionnement', p.packaging) + row('Pierre', p.stone) + row('Dimensions', p.dimensions) + row('Finitions', (p.finishes || []).join(', ')) : row('Conditionnement', p.packaging)}</dl>
-  ${p.price != null ? `<p class="price">${esc(p.price)} €</p>` : ''}
+  ${p.price != null ? `<p class="price">${Number(p.price).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })} TTC</p>` : ''}
   <p class="actions"><a class="btn ghost" href="${base}nos-produits/${esc(p.id)}/">Voir la fiche</a>${sellable(p) ? `<button class="btn" data-add="${esc(p.id)}">Ajouter au panier</button>` : `<a class="btn" href="${base}vos-projets/?produit=${encodeURIComponent(p.name)}" data-track="cta_devis">Demander un devis</a>`}</p></article>`;
 
 // ---------- Catalogue : recherche, catégories, filtres, tri ----------
@@ -130,18 +130,109 @@ document.addEventListener('click', e => {
   const p = published.find(x => x.id === b.dataset.add); if (!p || !sellable(p)) return;
   const c = cartGet(), l = c.find(x => x.id === p.id); l ? l.qty++ : c.push({ id: p.id, qty: 1 }); cartSet(c); track('add_to_cart', { item_id: p.id }); b.textContent = 'Ajouté ✓';
 });
+const eur = (n) => Number(n).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
 const ord = $('[data-order]');
 if (ord) {
-  const c = cartGet().map(l => ({ ...l, p: published.find(x => x.id === l.id) })).filter(l => l.p && sellable(l.p));
-  const open = site.shop?.enabled === true;
-  const draw = () => {
-    ord.innerHTML = `<p class="notice">${open ? '' : '<strong>La commande en ligne et le paiement ne sont pas encore activés.</strong> '}${aud === 'b2b' ? 'Les commandes professionnelles (quantités, chantier, bon de commande, plans) passent pour l’instant par une demande de devis.' : 'Pour commander, demandez un devis : l’atelier vous répond avec les prix, délais et frais de livraison.'}</p>` +
-      (c.length ? `<table class="cart"><thead><tr><th>Produit</th><th>Quantité</th><th>Prix</th><th></th></tr></thead><tbody>${c.map((l, i) => `<tr><td>${esc(l.p.name)}</td><td><input type="number" min="1" value="${l.qty}" data-qty="${i}" aria-label="Quantité ${esc(l.p.name)}"></td><td>${esc(l.p.price)} €</td><td><button class="btn ghost" data-del="${i}">Supprimer</button></td></tr>`).join('')}</tbody></table><p><strong>Total indicatif : ${c.reduce((s, l) => s + l.qty * l.p.price, 0).toFixed(2)} €</strong></p>` : '<p>Votre panier est vide.</p>') +
-      `<p class="actions"><a class="btn" href="${base}vos-projets/${c.length ? '?cart=1' : ''}">${c.length ? 'Demander un devis pour ce panier' : 'Réaliser votre projet (Devis)'}</a><a class="btn ghost" href="${base}nos-produits/">Parcourir les produits</a></p>`;
-  };
+  const shopOpen = site.shop?.enabled === true, d = site.delivery || {}, pro = aud === 'b2b';
+  let quote = null;
+  const items = () => cartGet().filter(l => published.find(x => x.id === l.id && sellable(x)));
+  const saveItems = (c) => cartSet(c.map(({ id, qty }) => ({ id, qty })));
+  const field = (l, n, x = '') => `<label>${l}<input name="${n}" ${x}></label>`;
+  const addrFields = (p, t) => `<fieldset><legend>${t}</legend>${field('Adresse *', p + '_street', (p === 'bill' ? 'required ' : '') + 'autocomplete="street-address"')}<div class="two">${field('Code postal *', p + '_postcode', (p === 'bill' ? 'required ' : '') + 'inputmode="numeric" pattern="[0-9 ]{5,6}"')}${field('Ville *', p + '_city', p === 'bill' ? 'required' : '')}</div></fieldset>`;
+  async function refreshQuote() {
+    const f = $('[data-checkout]', ord); if (!f) return; const box = $('[data-totals]', ord), fd = new FormData(f), mode = fd.get('delivery_mode') || '';
+    const same = fd.get('same_address'), pc = mode === 'delivery' && !same ? fd.get('ship_postcode') : fd.get('bill_postcode');
+    try {
+      const r = await fetch('/api/cart-quote.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items(), mode, postcode: pc }) }); quote = await r.json();
+    } catch (e) { quote = null; box.textContent = 'Calcul impossible : connexion indisponible.'; return; }
+    if (quote.open === false) { box.innerHTML = `<p class="notice">${esc(quote.error)}</p>`; $('button[type=submit]', f).disabled = true; return; }
+    const lines = (quote.lines || []).map(l => `<tr><td>${esc(l.name)}</td><td>× ${l.qty}</td><td>${eur(l.total_cents / 100)}</td></tr>`).join('');
+    const ht = (c) => site.vatRate != null ? ` <small>(${eur(c / 100 / (1 + site.vatRate / 100))} HT)</small>` : '';
+    box.innerHTML = `${quote.errors?.length ? `<p class="err">${quote.errors.map(esc).join(' ')}</p>` : ''}<table class="cart"><tbody>${lines}</tbody></table>
+      ${quote.subtotal_cents != null ? `<p>Sous-total : ${eur(quote.subtotal_cents / 100)}${ht(quote.subtotal_cents)}</p>` : ''}
+      ${quote.deliveryError ? `<p class="err">${esc(quote.deliveryError)}</p>` : quote.needsQuote ? `<p class="notice">Transport volumineux : les frais seront chiffrés par l’atelier, <strong>aucun paiement n’est demandé maintenant</strong>.</p>` : quote.total_cents != null ? `<p>Livraison / retrait (${esc(quote.zone)}) : ${eur(quote.fee_cents / 100)}</p><p class="price">Total TTC : ${eur(quote.total_cents / 100)}${ht(quote.total_cents)}</p>` : ''}
+      ${quote.paymentMode === 'test' ? '<p class="notice"><strong>MODE TEST</strong> : aucun paiement réel ne sera effectué.</p>' : ''}`;
+    $('button[type=submit]', f).disabled = !!(quote.errors?.length || quote.deliveryError);
+  }
+  function draw() {
+    const c = items().map(l => ({ ...l, p: published.find(x => x.id === l.id) }));
+    const notice = `<p class="notice">${shopOpen ? '' : '<strong>La commande en ligne et le paiement ne sont pas encore activés.</strong> '}${pro ? 'Les commandes professionnelles (quantités, chantier, bon de commande, plans) passent par une demande de devis tant que la boutique n’est pas ouverte.' : 'Pour commander, demandez un devis : l’atelier vous répond avec les prix, délais et frais de livraison.'}</p>`;
+    const table = c.length ? `<table class="cart"><thead><tr><th>Produit</th><th>Quantité</th><th>Prix TTC</th><th></th></tr></thead><tbody>${c.map((l, i) => `<tr><td>${esc(l.p.name)}</td><td><input type="number" min="1" max="${l.p.stock}" value="${l.qty}" data-qty="${i}" aria-label="Quantité ${esc(l.p.name)}"></td><td>${eur(l.p.price)}</td><td><button type="button" class="btn ghost" data-del="${i}">Supprimer</button></td></tr>`).join('')}</tbody></table>` : '<p>Votre panier est vide.</p>';
+    const modes = [d.pickupAtWorkshop === true ? '<label class="check"><input type="radio" name="delivery_mode" value="pickup" required> Retrait à l’atelier</label>' : '', d.minOrderAmount != null ? `<label class="check"><input type="radio" name="delivery_mode" value="delivery" required> Livraison (à partir de ${eur(d.minOrderAmount)} de commande, frais à la charge du client)</label>` : ''].join('');
+    const checkout = shopOpen && c.length ? `<form class="quote" data-checkout novalidate><input type="hidden" name="audience" value="${aud}"><div class="hp" aria-hidden="true"><label>Ne pas remplir<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <h2>Vos coordonnées</h2>${pro ? `${field('Raison sociale *', 'company', 'required')}<div class="two">${field('SIRET *', 'siret', 'required inputmode="numeric"')}${field('N° TVA intracommunautaire', 'vat')}</div><div class="two">${field('Fonction', 'role')}${field('N° de bon de commande', 'poNumber')}</div>` : ''}
+      <div class="two">${field('Prénom *', 'firstname', 'required autocomplete="given-name"')}${field('Nom *', 'lastname', 'required autocomplete="family-name"')}</div><div class="two">${field('E-mail *', 'email', 'type="email" required autocomplete="email"')}${field('Téléphone *', 'phone', 'required autocomplete="tel"')}</div>
+      ${addrFields('bill', 'Adresse de facturation')}
+      <fieldset><legend>Retrait ou livraison *</legend>${modes || '<p class="err">Aucun mode de livraison configuré : demandez un devis.</p>'}</fieldset>
+      <div data-ship hidden><label class="check"><input type="checkbox" name="same_address" value="1" checked> Livrer à l’adresse de facturation</label><div data-ship-fields hidden>${addrFields('ship', 'Adresse de livraison')}</div></div>
+      ${pro ? `${field('Référence du chantier', 'siteRef')}${field('Adresse du chantier', 'siteAddress')}<label>Bon de commande, plans (PDF, JPG, PNG, WebP — 8 Mo max, 5 fichiers)<input type="file" name="files[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp"></label>` : ''}
+      <label>Remarques<textarea name="notes" rows="3"></textarea></label>
+      <h2>Récapitulatif</h2><div data-totals aria-live="polite"><p class="muted">Calcul en cours…</p></div>
+      <label class="check"><input type="checkbox" name="accept_fees" value="1" required> Je connais et j’accepte le montant total TTC, frais de livraison inclus. *</label>
+      <label class="check"><input type="checkbox" name="accept_cgv" value="1" required> J’accepte les <a href="${base}${pro ? 'conditions-commerciales' : 'cgv'}/">conditions ${pro ? 'commerciales' : 'générales de vente'}</a>. *</label>
+      <label class="check"><input type="checkbox" name="consent" value="1" required> J’accepte le traitement de mes données selon la <a href="${base}confidentialite/">politique de confidentialité</a>. *</label>
+      <button class="btn" type="submit" disabled>Valider ma commande</button><p class="muted" data-status role="status" aria-live="polite"></p></form>` : '';
+    ord.innerHTML = notice + table + `<p class="actions"><a class="btn ${checkout ? 'ghost' : ''}" href="${base}vos-projets/${c.length ? '?cart=1' : ''}">${c.length ? 'Demander un devis pour ce panier' : 'Réaliser votre projet (Devis)'}</a><a class="btn ghost" href="${base}nos-produits/">Parcourir les produits</a><a class="btn ghost" href="${base}mon-compte/">Mon compte (facultatif)</a><a class="btn ghost" href="${base}suivi-commande/">Suivre une commande</a></p>` + checkout;
+    if (checkout) refreshQuote();
+  }
   draw();
-  ord.onchange = e => { const q = e.target.closest('[data-qty]'); if (q) { c[+q.dataset.qty].qty = Math.max(1, +q.value); cartSet(c.map(({ id, qty }) => ({ id, qty }))); draw(); } };
-  ord.onclick = e => { const d = e.target.closest('[data-del]'); if (d) { c.splice(+d.dataset.del, 1); cartSet(c.map(({ id, qty }) => ({ id, qty }))); draw(); } };
+  ord.onchange = e => {
+    const q = e.target.closest('[data-qty]'); if (q) { const c = items(); c[+q.dataset.qty].qty = Math.max(1, +q.value); saveItems(c); draw(); return; }
+    const f = $('[data-checkout]', ord); if (!f) return;
+    const mode = new FormData(f).get('delivery_mode'); $('[data-ship]', f).hidden = mode !== 'delivery'; $('[data-ship-fields]', f).hidden = !!f.same_address.checked;
+    $$('[data-ship-fields] input', f).forEach(i => { i.required = mode === 'delivery' && !f.same_address.checked; }); // jamais required quand masqué
+    refreshQuote();
+  };
+  ord.oninput = e => { if (e.target.name === 'bill_postcode' || e.target.name === 'ship_postcode') { clearTimeout(ord._t); ord._t = setTimeout(refreshQuote, 400); } };
+  ord.onclick = e => { const x = e.target.closest('[data-del]'); if (x) { const c = items(); c.splice(+x.dataset.del, 1); saveItems(c); draw(); } };
+  ord.onsubmit = async e => {
+    const f = e.target.closest('[data-checkout]'); if (!f) return; e.preventDefault(); if (!f.checkValidity()) { f.reportValidity(); return; }
+    const st = $('[data-status]', f), btn = $('button[type=submit]', f); btn.disabled = true; st.textContent = 'Enregistrement…';
+    const fd = new FormData(f); fd.set('items', JSON.stringify(items())); fd.set('expected_total', quote?.total_cents != null ? quote.total_cents / 100 : '');
+    try {
+      const r = await fetch('/api/order.php', { method: 'POST', body: fd }), j = await r.json().catch(() => ({}));
+      if (r.status === 409 && j.changed) { st.textContent = j.error; await refreshQuote(); btn.disabled = false; return; }
+      if (!r.ok || !j.ok) { st.textContent = j.error || 'La commande n’a pas pu être enregistrée. Aucun paiement n’a été pris.'; btn.disabled = false; return; }
+      localStorage.removeItem('cart'); track('purchase_started', { value: j.total });
+      const suivi = `${base}suivi-commande/?ref=${encodeURIComponent(j.reference)}&t=${encodeURIComponent(j.token)}`;
+      ord.innerHTML = `<h2>Commande enregistrée</h2><p><strong>Référence : ${esc(j.reference)}</strong></p>` + (j.needsQuote ? '<p class="notice">Les frais de transport seront chiffrés par l’atelier ; vous serez recontacté. Aucun paiement n’a été pris.</p>' : `<p>Total TTC : ${eur(j.total)}</p><p class="notice" data-pay>${j.testPayment ? '<strong>MODE TEST</strong> — cette commande n’est pas payée. <button class="btn" data-paytest>Simuler le paiement (aucun débit réel)</button>' : 'Paiement : en attente (prestataire non configuré).'}</p>`) + `<p>${j.confirmationEmail ? 'Un e-mail de confirmation vous a été envoyé.' : 'Conservez cette référence.'} <a href="${suivi}">Suivre ma commande</a></p>`;
+      const pt = $('[data-paytest]', ord); if (pt) pt.onclick = async () => { const pr = await fetch('/api/pay-test.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: j.reference, token: j.token }) }); const pj = await pr.json(); $('[data-pay]', ord).innerHTML = pj.ok ? '<strong>Paiement TEST simulé.</strong> Statut : ' + esc(pj.status) : esc(pj.error || 'Échec'); };
+    } catch (err) { st.textContent = 'Connexion impossible : votre commande n’a pas été enregistrée. Aucun paiement n’a été pris.'; btn.disabled = false; }
+  };
+}
+
+// ---------- Suivi de commande ----------
+const trk = $('[data-track-order]');
+if (trk) {
+  const sp = new URLSearchParams(location.search);
+  trk.innerHTML = `<form class="quote" data-trk>${`<label>Référence<input name="ref" required value="${esc(sp.get('ref') || '')}"></label>`}<label>E-mail de la commande${sp.get('t') ? ' (inutile avec votre lien de suivi)' : ''}<input type="email" name="email" ${sp.get('t') ? '' : 'required'}></label><button class="btn">Suivre</button></form><div data-trk-out aria-live="polite"></div>`;
+  const run = async (body) => {
+    const r = await fetch('/api/order-status.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({})), out = $('[data-trk-out]', trk);
+    out.innerHTML = j.ok ? `<h2>${esc(j.reference)}${j.test ? ' <mark>TEST</mark>' : ''}</h2><p>Statut : <strong>${esc(j.status)}</strong></p><ul>${j.items.map(l => `<li>${esc(l.name)} × ${l.qty}</li>`).join('')}</ul><ol>${j.events.map(e => `<li>${esc(e.ts.slice(0, 10))} — ${esc(e.status)} ${esc(e.note || '')}</li>`).join('')}</ol>` : `<p class="err">${esc(j.error || 'Erreur')}</p>`;
+  };
+  $('[data-trk]', trk).onsubmit = e => { e.preventDefault(); const f = e.target; run({ ref: f.ref.value, email: f.email.value, t: sp.get('t') || '' }); };
+  if (sp.get('ref') && sp.get('t')) run({ ref: sp.get('ref'), t: sp.get('t') });
+}
+
+// ---------- Espace client facultatif ----------
+const acc = $('[data-account]');
+if (acc) {
+  const call = async (b) => { const r = await fetch('/api/account.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-AF': '1' }, body: JSON.stringify(b) }); return { s: r.status, ...(await r.json().catch(() => ({}))) }; };
+  const pro = aud === 'b2b', fld = (l, n, t = 'text', x = '') => `<label>${l}<input type="${t}" name="${n}" ${x}></label>`;
+  const forms = () => { acc.innerHTML = `<p class="muted">Créer un compte est facultatif : vous pouvez commander sans compte.${pro ? ' Les comptes professionnels sont activés après validation par l’atelier.' : ''}</p>
+    <div class="offers"><form class="quote" data-login><h2>Connexion</h2>${fld('E-mail', 'email', 'email', 'required autocomplete="username"')}${fld('Mot de passe', 'password', 'password', 'required autocomplete="current-password"')}<button class="btn">Se connecter</button><p data-msg-l role="status"></p></form>
+    <form class="quote" data-register><h2>Créer un compte</h2>${pro ? fld('Raison sociale *', 'company', 'text', 'required') + fld('SIRET *', 'siret', 'text', 'required') + fld('N° TVA intracommunautaire', 'vat') : ''}<div class="two">${fld('Prénom *', 'firstname', 'text', 'required')}${fld('Nom *', 'lastname', 'text', 'required')}</div>${fld('E-mail *', 'email', 'email', 'required')}${fld('Mot de passe (10 caractères min.) *', 'password', 'password', 'required minlength="10" autocomplete="new-password"')}
+    <label class="check"><input type="checkbox" name="consent" required> J’accepte la <a href="${base}confidentialite/">politique de confidentialité</a>. *</label><button class="btn">Créer mon compte</button><p data-msg-r role="status"></p></form></div>`;
+    $('[data-login]', acc).onsubmit = async e => { e.preventDefault(); const f = e.target, r = await call({ action: 'login', email: f.email.value, password: f.password.value }); if (r.ok) home(); else $('[data-msg-l]', acc).textContent = r.error || 'Erreur'; };
+    $('[data-register]', acc).onsubmit = async e => { e.preventDefault(); const f = e.target, r = await call({ action: 'register', audience: aud, email: f.email.value, password: f.password.value, firstname: f.firstname.value, lastname: f.lastname.value, company: f.company?.value, siret: f.siret?.value, vat: f.vat?.value, consent: f.consent.checked }); $('[data-msg-r]', acc).textContent = r.ok ? r.message : (r.error || 'Erreur'); if (r.ok) f.reset(); };
+  };
+  const home = async () => {
+    const r = await call({ action: 'me' }); if (!r.ok) return forms();
+    acc.innerHTML = `<p>Connecté : ${esc(r.account.firstname)} ${esc(r.account.lastname)} ${esc(r.account.company || '')} <button class="btn ghost" data-out>Déconnexion</button></p><h2>Mes commandes</h2>${r.orders.length ? `<table class="cart"><tbody>${r.orders.map((o, i) => `<tr><td>${esc(o.reference)}${o.test ? ' <mark>TEST</mark>' : ''}<br><small>${esc(o.created.slice(0, 10))}</small></td><td>${esc(o.status)}</td><td>${o.total == null ? '—' : eur(o.total)}</td><td><button class="btn ghost" data-re="${i}">Renouveler</button></td></tr>`).join('')}</tbody></table>` : '<p>Aucune commande.</p>'}<div data-re-msg role="status"></div>`;
+    $('[data-out]', acc).onclick = async () => { await call({ action: 'logout' }); forms(); };
+    acc.onclick = e => { const b = e.target.closest('[data-re]'); if (!b) return; const o = r.orders[+b.dataset.re], ok = o.items.filter(l => published.find(x => x.id === l.id && sellable(x))); cartSet(ok.map(l => ({ id: l.id, qty: l.qty }))); $('[data-re-msg]', acc).innerHTML = ok.length ? `Panier mis à jour (${ok.length} article(s) encore disponible(s)). <a href="${base}commander/">Aller au panier</a>` : 'Ces articles ne sont plus vendables en ligne : <a href="' + base + 'vos-projets/">demandez un devis</a>.'; };
+  };
+  home();
 }
 
 // ---------- Formulaire de devis : confirmation UNIQUEMENT si la demande est enregistrée côté serveur ----------

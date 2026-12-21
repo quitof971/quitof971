@@ -12,4 +12,5 @@ node scripts/build.mjs                   # génère les pages
 cp config.example.php storage/config.local.php   # puis renseigner (mot de passe admin hashé, e-mails)
 php -S localhost:8123 -t public scripts/dev-router.php
 ```
+Commande en ligne : `storage/config.local.php` → `payment_mode` = `off` (défaut) | `test` (paiement simulé) | `live` (réservé à un futur prestataire validé). Voir `config.example.php`.
 Boutique et paiement désactivés (`public/data/site.json` → `shop.enabled=false`) : tout passe par devis.

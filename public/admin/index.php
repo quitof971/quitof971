@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/api/_lib.php';
 require __DIR__ . '/_lib.php';
+require dirname(__DIR__) . '/api/_orders.php';
 // Administration : session sécurisée, CSRF, désactivée si aucun mot de passe n'est configuré. Aucune suppression de produit (archivage = brouillon).
 header('X-Frame-Options: DENY'); header('X-Robots-Tag: noindex, nofollow'); header('Cache-Control: no-store'); header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'self'; frame-ancestors 'none'");
 session_name('af_admin'); session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS']), 'path' => '/admin']); session_start();
@@ -29,6 +30,10 @@ if (($_GET['dl'] ?? '') !== '') {
   $s = $pdo->prepare('SELECT f.*, q.reference FROM quote_files f JOIN quotes q ON q.id=f.quote_id WHERE f.id=?'); $s->execute([(int)$_GET['dl']]); $f = $s->fetch();
   $p = $f ? storage_dir() . '/uploads/' . $f['reference'] . '/' . basename($f['stored_name']) : ''; if (!$f || !is_file($p)) { http_response_code(404); exit; }
   header('Content-Type: ' . $f['mime']); header('X-Content-Type-Options: nosniff'); header('Content-Disposition: attachment; filename="' . preg_replace('/[^\w.\-]/', '_', $f['original_name']) . '"'); readfile($p); exit; }
+if (($_GET['dlo'] ?? '') !== '') {
+  $s = $pdo->prepare('SELECT f.*, o.reference FROM order_files f JOIN orders o ON o.id=f.order_id WHERE f.id=?'); $s->execute([(int)$_GET['dlo']]); $f = $s->fetch();
+  $p = $f ? storage_dir() . '/uploads/' . $f['reference'] . '/' . basename($f['stored_name']) : ''; if (!$f || !is_file($p)) { http_response_code(404); exit; }
+  header('Content-Type: ' . $f['mime']); header('X-Content-Type-Options: nosniff'); header('Content-Disposition: attachment; filename="' . preg_replace('/[^\w.\-]/', '_', $f['original_name']) . '"'); readfile($p); exit; }
 if (($_GET['export'] ?? '') === 'csv') {
   header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="crm-export-' . gmdate('Ymd') . '.csv"');
   $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF"); fputcsv($o, ['reference', 'profil', 'statut', 'creation', 'email', 'prenom', 'nom', 'telephone', 'societe', 'projet', 'prochaine_action', 'date_action', 'consentement']);
@@ -41,6 +46,18 @@ try {
     $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_POST['next_date'] ?? '')) ? $_POST['next_date'] : null;
     $pdo->prepare('UPDATE quotes SET status=?, next_action=?, next_action_date=?, updated_at=? WHERE id=?')->execute([$st, clean($_POST['next_action'] ?? '', 300), $d, gmdate('c'), (int)$_POST['id']]);
     $pdo->prepare('UPDATE contacts SET last_contact=? WHERE id=(SELECT contact_id FROM quotes WHERE id=?)')->execute([gmdate('c'), (int)$_POST['id']]); $msg = 'Demande mise à jour.';
+  }
+  if ($post && $do === 'order') {
+    $o = $pdo->prepare('SELECT * FROM orders WHERE id=?'); $o->execute([(int)$_POST['id']]); $o = $o->fetch(); if (!$o) throw new RuntimeException('Commande introuvable.');
+    $ok = ['en attente de paiement', 'payée (TEST)', 'payée', 'en préparation', 'prête', 'expédiée', 'livrée', 'annulée', 'devis transport']; $ns = (string)($_POST['status'] ?? '');
+    if (!in_array($ns, $ok, true)) throw new RuntimeException('Statut invalide.');
+    if ($ns === 'payée' && $o['payment_status'] !== 'paid') throw new RuntimeException('« payée » ne peut venir que d’une confirmation du prestataire de paiement.');
+    if ($o['status'] === 'annulée' && $ns !== 'annulée') throw new RuntimeException('Une commande annulée ne peut pas être rouverte (stock déjà restitué).');
+    if ($ns === 'annulée' && $o['status'] !== 'annulée') adjust_stock(json_decode($o['items'], true), +1);
+    if ($ns !== $o['status']) { order_event($pdo, (int)$o['id'], $ns, clean($_POST['note'] ?? '', 300)); $msg = 'Commande mise à jour' . ($ns === 'annulée' ? ' (stock restitué).' : '.'); }
+  }
+  if ($post && $do === 'account') {
+    $st = in_array($_POST['status'] ?? '', ['active', 'pending', 'suspended'], true) ? $_POST['status'] : 'pending'; $pdo->prepare('UPDATE accounts SET status=? WHERE id=?')->execute([$st, (int)$_POST['id']]); $msg = 'Compte mis à jour.';
   }
   if ($post && $do === 'product') {
     $P = load_json('products'); $id = (string)($_POST['id'] ?? ''); $idx = null; foreach ($P['products'] as $i => $x) if ($x['id'] === $id) $idx = $i;
@@ -56,7 +73,7 @@ try {
       'finishes' => array_values(array_filter(array_map('trim', explode(',', clean($_POST['finishes'] ?? '', 500))))), 'weight' => clean($_POST['weight'] ?? '', 100) ?: null, 'unit' => clean($_POST['unit'] ?? '', 60) ?: null,
       'packaging' => clean($_POST['packaging'] ?? '', 300) ?: null, 'standard' => clean($_POST['standard'] ?? '', 120) ?: null, 'technicalRef' => clean($_POST['technicalRef'] ?? '', 120) ?: null,
       'price' => $price, 'stock' => $stock, 'leadTime' => clean($_POST['leadTime'] ?? '', 200) ?: null, 'deliveryNote' => clean($_POST['deliveryNote'] ?? '', 300) ?: null, 'customization' => clean($_POST['customization'] ?? '', 500) ?: null, 'docUrl' => preg_match('#^https?://#', (string)($_POST['docUrl'] ?? '')) ? clean($_POST['docUrl'], 500) : null,
-      'images' => array_values(array_intersect((array)($_POST['images'] ?? []), $photos)), 'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published', 'featured' => !empty($_POST['featured']), 'sellOnline' => !empty($_POST['sellOnline'])];
+      'images' => array_values(array_intersect((array)($_POST['images'] ?? []), $photos)), 'status' => ($_POST['status'] ?? '') === 'draft' ? 'draft' : 'published', 'featured' => !empty($_POST['featured']), 'sellOnline' => !empty($_POST['sellOnline']), 'transportQuote' => !empty($_POST['transportQuote'])];
     if ($new['sellOnline'] && ($price === null || $stock === null)) { $new['sellOnline'] = false; $msg = 'Vente en ligne désactivée pour ce produit : prix et stock requis. '; }
     $P['products'][$idx ?? count($P['products'])] = array_merge($idx !== null ? $P['products'][$idx] : ['legacy' => false], $new); save_json('products', $P); $msg .= 'Produit enregistré.'; $_GET['tab'] = 'products';
   }
@@ -109,7 +126,8 @@ try {
     $S['shop']['enabled'] = $enable;
     $S['delivery']['minOrderAmount'] = num_or_null($_POST['minOrder'] ?? ''); $S['delivery']['pickupAtWorkshop'] = ['' => null, 'yes' => true, 'no' => false][$_POST['pickup'] ?? ''] ?? null;
     $S['delivery']['zones'] = lines($_POST['zones'] ?? ''); $S['delivery']['commercialAreas'] = lines($_POST['areas'] ?? '');
-    $S['delivery']['pricing'] = array_map(function ($l) { [$z, $p, $n] = array_pad(array_map('trim', explode('|', $l, 3)), 3, ''); return ['zone' => $z, 'price' => num_or_null($p), 'note' => $n]; }, lines($_POST['pricing'] ?? ''));
+    $S['delivery']['pricing'] = array_map(function ($l) { [$z, $p, $dp, $n] = array_pad(array_map('trim', explode('|', $l, 4)), 4, ''); return ['zone' => $z, 'price' => num_or_null($p), 'departments' => array_values(array_filter(array_map('trim', explode(',', $dp)))), 'note' => $n]; }, lines($_POST['pricing'] ?? ''));
+    $S['vatRate'] = num_or_null($_POST['vatRate'] ?? '');
     foreach (['company', 'id', 'vat', 'capital', 'publicationDirector', 'phone'] as $k) $S['legal'][$k] = $g('legal_' . $k); $S['legal']['_status'] = $g('legal__status', 200);
     save_json('site', $S); $msg = 'Paramètres enregistrés.';
   }
@@ -130,7 +148,7 @@ try {
 $tab = $_GET['tab'] ?? 'quotes';
 $f = function (string $label, string $name, $v = '', string $type = 'text', string $x = '') use ($h) { return '<label>' . $h($label) . '<input type="' . $type . '" name="' . $h($name) . '" value="' . $h($v) . '" ' . $x . '></label>'; };
 $ta = function (string $label, string $name, $v = '', int $rows = 4) use ($h) { return '<label>' . $h($label) . '<textarea name="' . $h($name) . '" rows="' . $rows . '">' . $h($v) . '</textarea></label>'; };
-$tabs = ['quotes' => 'Demandes / CRM', 'products' => 'Produits', 'categories' => 'Catégories', 'media' => 'Médias', 'settings' => 'Paramètres', 'content' => 'Contenus', 'advanced' => 'Avancé (JSON)'];
+$tabs = ['quotes' => 'Demandes / CRM', 'products' => 'Produits', 'categories' => 'Catégories', 'orders' => 'Commandes', 'accounts' => 'Comptes', 'media' => 'Médias', 'settings' => 'Paramètres', 'content' => 'Contenus', 'advanced' => 'Avancé (JSON)'];
 ?><!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration — Atelier Farrusseng</title><link rel="stylesheet" href="/assets/style.css">
 <style>table{border-collapse:collapse;width:100%;font:14px sans-serif}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}textarea.json{width:100%;min-height:60vh;font:13px monospace}.tabs a{margin-right:14px}.tabs a[aria-current]{font-weight:700}.err{background:#fde8e8;border-left:4px solid #b00;padding:10px 14px;font:15px sans-serif}form.quote{max-width:820px}fieldset{border:1px solid #ccc;margin:12px 0}.thumbs{display:flex;flex-wrap:wrap;gap:10px}.thumbs label{display:block;font:12px sans-serif}.thumbs img{width:70px;height:90px;object-fit:cover}.item{border:1px solid #ddd;padding:12px;margin:12px 0;display:grid;grid-template-columns:110px 1fr;gap:14px}</style>
 <main><h1>Administration</h1><p class="tabs"><?php foreach ($tabs as $k => $l) echo '<a href="?tab=' . $k . '"' . ($tab === $k || ($tab === 'product' && $k === 'products') ? ' aria-current="page"' : '') . '>' . $h($l) . '</a>'; ?><a href="?export=csv">Export CSV</a><a href="?logout=1&amp;t=<?= $h($csrf) ?>">Déconnexion</a></p>
@@ -149,6 +167,21 @@ if ($tab === 'quotes') {
   <?= $f('Prochaine action', 'next_action', $r['next_action']) ?><?= $f('Date', 'next_date', $r['next_action_date'], 'date') ?><button class="btn">Mettre à jour</button></form></details><?php }
 }
 
+elseif ($tab === 'orders') {
+  $rows = $pdo->query('SELECT * FROM orders ORDER BY id DESC LIMIT 200')->fetchAll(); echo '<p class="muted">' . count($rows) . ' commande(s). Les commandes TEST ne correspondent à aucun paiement réel.</p>';
+  foreach ($rows as $o) { $c = json_decode($o['customer'], true); $it = json_decode($o['items'], true); $x = json_decode($o['extra'] ?? '{}', true) ?: []; $fs = $pdo->prepare('SELECT * FROM order_files WHERE order_id=?'); $fs->execute([$o['id']]); $ev = $pdo->prepare('SELECT * FROM order_events WHERE order_id=? ORDER BY id'); $ev->execute([$o['id']]); ?>
+  <details><summary><strong><?= $h($o['reference']) ?></strong><?= $o['test'] ? ' <mark>TEST</mark>' : '' ?> — <?= $h($o['profile']) ?> — <?= $h($c['firstname'] . ' ' . $c['lastname']) ?> — <?= $h($o['status']) ?> — <?= $o['total'] === null ? 'à chiffrer' : $h(number_format((float)$o['total'], 2, ',', ' ')) . ' € TTC' ?> — <?= $h(substr($o['created_at'], 0, 10)) ?></summary>
+  <p><?= $h($o['email']) ?> · <?= $h($c['phone']) ?> · Paiement : <?= $h($o['payment_status']) ?> · Livraison : <?= $h($o['delivery_mode']) ?> <?= $h($o['delivery_zone']) ?> (<?= $o['delivery_fee'] === null ? 'à chiffrer' : $h($o['delivery_fee']) . ' €' ?>) · Confirmation client : <?= $o['confirmation_sent'] ? 'envoyée' : 'non envoyée' ?></p>
+  <table><tbody><?php foreach ($it as $l) echo '<tr><td>' . $h($l['name']) . ' ' . $h($l['reference'] ?? '') . '</td><td>× ' . (int)$l['qty'] . '</td><td>' . $h(number_format($l['unit_cents'] / 100, 2, ',', ' ')) . ' €</td></tr>'; ?></tbody></table>
+  <p>Facturation : <?= $h(implode(', ', json_decode($o['billing'], true))) ?><br>Livraison : <?= $o['shipping'] ? $h(implode(', ', json_decode($o['shipping'], true))) : '—' ?></p>
+  <dl><?php foreach ($x as $k => $v) if ($v !== '') echo '<dt>' . $h($k) . '</dt><dd>' . $h($v) . '</dd>'; ?></dl>
+  <?php foreach ($fs->fetchAll() as $fl) echo '<p><a href="?dlo=' . (int)$fl['id'] . '">' . $h($fl['original_name']) . '</a></p>'; ?>
+  <ul><?php foreach ($ev->fetchAll() as $e) echo '<li>' . $h(substr($e['ts'], 0, 16)) . ' — ' . $h($e['status']) . ' ' . $h($e['note']) . '</li>'; ?></ul>
+  <form method="post" class="quote"><input type="hidden" name="csrf" value="<?= $h($csrf) ?>"><input type="hidden" name="do" value="order"><input type="hidden" name="id" value="<?= (int)$o['id'] ?>">
+  <label>Statut<select name="status"><?php foreach (['en attente de paiement', 'payée (TEST)', 'payée', 'en préparation', 'prête', 'expédiée', 'livrée', 'devis transport', 'annulée'] as $s) echo '<option' . ($s === $o['status'] ? ' selected' : '') . '>' . $s . '</option>'; ?></select></label><?= $f('Note (visible au suivi)', 'note') ?><button class="btn ghost">Mettre à jour</button></form></details><?php }
+}
+elseif ($tab === 'accounts') { $rows = $pdo->query('SELECT * FROM accounts ORDER BY id DESC LIMIT 200')->fetchAll(); echo '<p class="muted">Les comptes professionnels doivent être validés avant connexion. Vérifiez SIRET et société avant d’activer.</p><table><thead><tr><th>Compte</th><th>Profil</th><th>Statut</th><th></th></tr></thead><tbody>';
+  foreach ($rows as $a) { echo '<tr><td>' . $h($a['email']) . '<br>' . $h($a['firstname'] . ' ' . $a['lastname']) . ' ' . $h($a['company']) . ' ' . $h($a['siret']) . '</td><td>' . $h($a['profile']) . '</td><td>' . $h($a['status']) . '</td><td><form method="post"><input type="hidden" name="csrf" value="' . $h($csrf) . '"><input type="hidden" name="do" value="account"><input type="hidden" name="id" value="' . (int)$a['id'] . '"><select name="status" aria-label="Statut du compte">'; foreach (['active' => 'Actif', 'pending' => 'En attente', 'suspended' => 'Suspendu'] as $k => $l) echo '<option value="' . $k . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . $l . '</option>'; echo '</select> <button class="btn ghost">OK</button></form></td></tr>'; } echo '</tbody></table>'; }
 elseif ($tab === 'products') { $P = load_json('products'); $cn = array_column($P['categories'], 'name', 'id'); ?>
   <p><a class="btn" href="?tab=product">+ Nouveau produit</a></p><p class="muted">Aucun produit n’est supprimé : passez-le en « brouillon » pour le retirer du site. Vente directe seulement si boutique activée + prix + stock + « vente en ligne ».</p>
   <table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th></th></tr></thead><tbody>
@@ -165,8 +198,9 @@ elseif ($tab === 'products') { $P = load_json('products'); $cn = array_column($P
   <fieldset><legend>Caractéristiques (laisser vide si non vérifié)</legend><div class="two"><?= $f('Type de pierre', 'stone', $g('stone')) ?><?= $f('Provenance vérifiée', 'origin', $g('origin')) ?></div><div class="two"><?= $f('Dimensions', 'dimensions', $g('dimensions')) ?><?= $f('Épaisseur', 'thickness', $g('thickness')) ?></div>
   <div class="two"><?= $f('Finitions (séparées par des virgules)', 'finishes', implode(', ', $g('finishes', []))) ?><?= $f('Poids', 'weight', $g('weight')) ?></div><div class="two"><?= $f('Unité de vente', 'unit', $g('unit')) ?><?= $f('Conditionnement', 'packaging', $g('packaging')) ?></div>
   <div class="two"><?= $f('Norme', 'standard', $g('standard')) ?><?= $f('Référence technique', 'technicalRef', $g('technicalRef')) ?></div><?= $f('Personnalisation possible', 'customization', $g('customization')) ?><?= $f('Documentation technique (URL https)', 'docUrl', $g('docUrl')) ?></fieldset>
-  <fieldset><legend>Commercial</legend><div class="two"><?= $f('Prix (vide = sur devis)', 'price', $g('price'), 'text', 'inputmode="decimal"') ?><?= $f('Stock (vide = non suivi)', 'stock', $g('stock'), 'text', 'inputmode="numeric"') ?></div><div class="two"><?= $f('Délai de fabrication / disponibilité', 'leadTime', $g('leadTime')) ?><?= $f('Conditions de livraison (note)', 'deliveryNote', $g('deliveryNote')) ?></div>
-  <label class="check"><input type="checkbox" name="sellOnline" value="1" <?= $g('sellOnline') ? 'checked' : '' ?>> Autoriser la vente en ligne (si boutique activée, prix et stock renseignés)</label></fieldset>
+  <fieldset><legend>Commercial</legend><div class="two"><?= $f('Prix TTC en € (vide = sur devis)', 'price', $g('price'), 'text', 'inputmode="decimal"') ?><?= $f('Stock (vide = non suivi)', 'stock', $g('stock'), 'text', 'inputmode="numeric"') ?></div><div class="two"><?= $f('Délai de fabrication / disponibilité', 'leadTime', $g('leadTime')) ?><?= $f('Conditions de livraison (note)', 'deliveryNote', $g('deliveryNote')) ?></div>
+  <label class="check"><input type="checkbox" name="sellOnline" value="1" <?= $g('sellOnline') ? 'checked' : '' ?>> Autoriser la vente en ligne (si boutique activée, prix et stock renseignés)</label>
+  <label class="check"><input type="checkbox" name="transportQuote" value="1" <?= $g('transportQuote') ? 'checked' : '' ?>> Volumineux / lourd : transport à chiffrer sur devis (aucun paiement demandé en cas de livraison)</label></fieldset>
   <fieldset><legend>Photographies autorisées</legend><div class="thumbs"><?php foreach ($photos as $m) echo '<label><input type="checkbox" name="images[]" value="' . $h($m['file']) . '"' . (in_array($m['file'], $g('images', []), true) ? ' checked' : '') . '><br><img src="/media/photos/' . $h($m['file']) . '-480.webp" alt="" loading="lazy"><br>' . $h($m['title']) . '</label>'; ?></div><p class="muted">Ne rattachez que des photos du produit réel et autorisées (pas des photos de réalisations).</p></fieldset>
   <label>Statut<select name="status"><option value="published"<?= $g('status', 'published') === 'published' ? ' selected' : '' ?>>Publié</option><option value="draft"<?= $g('status') === 'draft' ? ' selected' : '' ?>>Brouillon (non visible)</option></select></label>
   <label class="check"><input type="checkbox" name="featured" value="1" <?= $g('featured') ? 'checked' : '' ?>> Produit phare</label>
@@ -199,7 +233,7 @@ elseif ($tab === 'products') { $P = load_json('products'); $cn = array_column($P
   <fieldset><legend>Livraison (aucune valeur par défaut)</legend><?= $f('Montant minimum de commande pour la livraison (€)', 'minOrder', $d['minOrderAmount'] ?? '') ?>
   <label>Retrait à l’atelier<select name="pickup"><option value="">À définir</option><option value="yes"<?= ($d['pickupAtWorkshop'] ?? null) === true ? ' selected' : '' ?>>Oui</option><option value="no"<?= ($d['pickupAtWorkshop'] ?? null) === false ? ' selected' : '' ?>>Non</option></select></label>
   <?= $ta('Zones de livraison confirmées (une par ligne)', 'zones', implode("\n", $d['zones'] ?? []), 3) ?><?= $ta('Zones commerciales (non garanties comme zones de livraison)', 'areas', implode("\n", $d['commercialAreas'] ?? []), 4) ?>
-  <?= $ta('Tarifs de transport (Zone | Prix € | Note)', 'pricing', implode("\n", array_map(fn($x) => $x['zone'] . ' | ' . ($x['price'] ?? '') . ' | ' . $x['note'], $d['pricing'] ?? [])), 3) ?></fieldset>
+  <?= $ta('Tarifs de transport — un par ligne : Libellé | Prix TTC € | Départements (codes séparés par des virgules, ex. 34,30) | Note', 'pricing', implode("\n", array_map(fn($x) => $x['zone'] . ' | ' . ($x['price'] ?? '') . ' | ' . implode(',', $x['departments'] ?? []) . ' | ' . ($x['note'] ?? ''), $d['pricing'] ?? [])), 3) . $f('Taux de TVA % (vide = prix HT non affichés)', 'vatRate', $S['vatRate'] ?? '') ?></fieldset>
   <fieldset><legend>Informations légales (à vérifier)</legend><div class="two"><?= $f('Raison sociale', 'legal_company', $L['company']) ?><?= $f('Identifiant', 'legal_id', $L['id']) ?></div><div class="two"><?= $f('TVA intracommunautaire', 'legal_vat', $L['vat']) ?><?= $f('Capital', 'legal_capital', $L['capital']) ?></div><div class="two"><?= $f('Directeur de la publication', 'legal_publicationDirector', $L['publicationDirector']) ?><?= $f('Téléphone légal', 'legal_phone', $L['phone']) ?></div><?= $f('Statut / remarque affichée', 'legal__status', $L['_status']) ?></fieldset>
   <fieldset><legend>Mesure d’audience et boutique</legend><?= $f('Identifiant GA4 (G-XXXXXXXX) — chargé seulement après consentement', 'ga4Id', $S['ga4Id'] ?? '') ?>
   <label class="check"><input type="checkbox" name="shop" value="1" <?= ($S['shop']['enabled'] ?? false) ? 'checked' : '' ?>> Boutique activée (autorise « Ajouter au panier » pour les produits vendables ; <strong>aucun paiement n’existe encore</strong>)</label>

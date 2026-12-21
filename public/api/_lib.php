@@ -11,7 +11,12 @@ function db(): PDO {
   CREATE TABLE IF NOT EXISTS quotes(id INTEGER PRIMARY KEY, reference TEXT UNIQUE NOT NULL, contact_id INTEGER NOT NULL REFERENCES contacts(id), profile TEXT NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'nouveau', next_action TEXT, next_action_date TEXT, notified_workshop INTEGER DEFAULT 0, confirmation_sent INTEGER DEFAULT 0, crm_sent INTEGER DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT);
   CREATE TABLE IF NOT EXISTS quote_files(id INTEGER PRIMARY KEY, quote_id INTEGER NOT NULL REFERENCES quotes(id), original_name TEXT, stored_name TEXT NOT NULL, mime TEXT, size INTEGER);
   CREATE TABLE IF NOT EXISTS rate_limit(k TEXT NOT NULL, ts INTEGER NOT NULL);
-  CREATE INDEX IF NOT EXISTS rl ON rate_limit(k, ts);");
+  CREATE INDEX IF NOT EXISTS rl ON rate_limit(k, ts);
+  CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, profile TEXT NOT NULL, firstname TEXT, lastname TEXT, company TEXT, siret TEXT, vat_number TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, reference TEXT UNIQUE NOT NULL, profile TEXT NOT NULL, status TEXT NOT NULL, payment_status TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, contact_id INTEGER REFERENCES contacts(id), account_id INTEGER REFERENCES accounts(id), email TEXT NOT NULL, customer TEXT NOT NULL, billing TEXT NOT NULL, shipping TEXT, delivery_mode TEXT NOT NULL, delivery_zone TEXT, delivery_fee REAL, subtotal REAL NOT NULL, total REAL, vat_rate REAL, items TEXT NOT NULL, extra TEXT, tracking_token TEXT NOT NULL, confirmation_sent INTEGER DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT);
+  CREATE TABLE IF NOT EXISTS order_events(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), status TEXT NOT NULL, note TEXT, ts TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS order_files(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), kind TEXT, original_name TEXT, stored_name TEXT NOT NULL, mime TEXT, size INTEGER);
+  CREATE TABLE IF NOT EXISTS payments(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id), provider TEXT NOT NULL, provider_ref TEXT NOT NULL, amount_cents INTEGER NOT NULL, status TEXT NOT NULL, ts TEXT NOT NULL, UNIQUE(provider, provider_ref));");
   return $pdo;
 }
 function json_out(array $d, int $code = 200): never { http_response_code($code); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
@@ -28,3 +33,25 @@ function send_mail(string $to, string $subject, string $body): bool {
   $from = cfg('mail_from') ?: $to; $h = "From: $from\r\nContent-Type: text/plain; charset=utf-8\r\nX-Mailer: af-site";
   return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $h);
 }
+
+// ---- Fichiers téléversés : liste blanche extension + MIME réel, taille, nombre (partagé devis / commandes) ----
+function validate_uploads(string $field, array &$errors, int $maxFiles = 5): array {
+  $allowed = ['pdf' => ['application/pdf'], 'jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'png' => ['image/png'], 'webp' => ['image/webp']];
+  $files = []; $fi = $_FILES[$field] ?? null; if (!$fi || !is_array($fi['name'])) return [];
+  $real = []; for ($i = 0, $n = count($fi['name']); $i < $n; $i++) if ($fi['error'][$i] !== UPLOAD_ERR_NO_FILE) $real[] = $i;
+  if (count($real) > $maxFiles) { $errors[] = "$maxFiles fichiers maximum."; return []; }
+  foreach ($real as $i) {
+    $name = clean($fi['name'][$i], 150);
+    if ($fi['error'][$i] !== UPLOAD_ERR_OK) { $errors[] = "Fichier « $name » : envoi échoué ou trop volumineux."; continue; }
+    if ($fi['size'][$i] > 8 * 1024 * 1024) { $errors[] = "Fichier « $name » : 8 Mo maximum."; continue; }
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION)); $mime = (new finfo(FILEINFO_MIME_TYPE))->file($fi['tmp_name'][$i]);
+    if (!isset($allowed[$ext]) || !in_array($mime, $allowed[$ext], true) || !is_uploaded_file($fi['tmp_name'][$i])) { $errors[] = "Fichier « $name » : format non autorisé."; continue; }
+    $files[] = ['tmp' => $fi['tmp_name'][$i], 'name' => $name, 'ext' => $ext, 'mime' => $mime, 'size' => (int)$fi['size'][$i]];
+  }
+  return $files;
+}
+function store_upload(array $fl, string $dir): string { if (!is_dir($dir)) mkdir($dir, 0750, true); $stored = bin2hex(random_bytes(12)) . '.' . $fl['ext']; if (!move_uploaded_file($fl['tmp'], "$dir/$stored")) throw new RuntimeException('upload'); chmod("$dir/$stored", 0640); return $stored; }
+// ---- Verrou + données JSON (stock) ----
+function with_lock(callable $fn) { $h = fopen(storage_dir() . '/.lock', 'c'); flock($h, LOCK_EX); try { return $fn(); } finally { flock($h, LOCK_UN); fclose($h); } }
+function read_data(string $n): array { return json_decode((string)file_get_contents(dirname(__DIR__) . "/data/$n.json"), true) ?: []; }
+function write_data(string $n, array $d): void { $f = dirname(__DIR__) . "/data/$n.json"; $tmp = dirname($f) . "/.$n." . bin2hex(random_bytes(4)); file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX); rename($tmp, $f); }

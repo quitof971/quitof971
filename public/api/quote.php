@@ -15,22 +15,8 @@ if ($pro) { if ($f('company') === '') $errors[] = 'Raison sociale requise.'; $si
 if (($_POST['consent'] ?? '') !== '1') $errors[] = 'Le consentement est requis.';
 $date = $f('desiredDate', 10); if ($date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $errors[] = 'Date invalide.';
 
-// Fichiers : liste blanche extension + type MIME réel, taille, nombre ; stockage privé hors webroot, noms aléatoires
-$allowed = ['pdf' => ['application/pdf'], 'jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'png' => ['image/png'], 'webp' => ['image/webp']];
-$files = []; $fi = $_FILES['files'] ?? null;
-if ($fi && is_array($fi['name'])) {
-  $n = count($fi['name']); $real = [];
-  for ($i = 0; $i < $n; $i++) { if ($fi['error'][$i] === UPLOAD_ERR_NO_FILE) continue; $real[] = $i; }
-  if (count($real) > 5) $errors[] = '5 fichiers maximum.';
-  else foreach ($real as $i) {
-    $name = clean($fi['name'][$i], 150);
-    if ($fi['error'][$i] !== UPLOAD_ERR_OK) { $errors[] = "Fichier « $name » : envoi échoué ou trop volumineux."; continue; }
-    if ($fi['size'][$i] > 8 * 1024 * 1024) { $errors[] = "Fichier « $name » : 8 Mo maximum."; continue; }
-    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION)); $mime = (new finfo(FILEINFO_MIME_TYPE))->file($fi['tmp_name'][$i]);
-    if (!isset($allowed[$ext]) || !in_array($mime, $allowed[$ext], true) || !is_uploaded_file($fi['tmp_name'][$i])) { $errors[] = "Fichier « $name » : format non autorisé."; continue; }
-    $files[] = ['tmp' => $fi['tmp_name'][$i], 'name' => $name, 'ext' => $ext, 'mime' => $mime, 'size' => (int)$fi['size'][$i]];
-  }
-}
+// Fichiers : validation partagée (liste blanche, MIME réel, taille), stockage privé hors webroot, noms aléatoires
+$files = validate_uploads('files', $errors);
 if ($errors) json_out(['ok' => false, 'error' => implode(' ', $errors)], 422);
 
 $fields = ['company', 'siret', 'role', 'location', 'siteRef', 'siteAddress', 'projectType', 'stone', 'dimensions', 'quantity', 'budget', 'constraints', 'message', 'desiredDate', 'product'];
@@ -46,8 +32,8 @@ try {
   $cid = (int)$pdo->query('SELECT id FROM contacts WHERE email=' . $pdo->quote($email))->fetchColumn();
   for ($t = 0; $t < 5; $t++) { $ref = 'DEV-' . gmdate('Y') . '-' . strtoupper(bin2hex(random_bytes(3))); try { $pdo->prepare('INSERT INTO quotes(reference,contact_id,profile,payload,created_at) VALUES(?,?,?,?,?)')->execute([$ref, $cid, $profile, json_encode($payload, JSON_UNESCAPED_UNICODE), $now]); break; } catch (PDOException $e) { if ($t === 4) throw $e; } }
   $qid = (int)$pdo->lastInsertId();
-  $dir = storage_dir() . '/uploads/' . $ref; if ($files) mkdir($dir, 0750, true);
-  foreach ($files as $fl) { $stored = bin2hex(random_bytes(12)) . '.' . $fl['ext']; if (!move_uploaded_file($fl['tmp'], "$dir/$stored")) throw new RuntimeException('upload'); chmod("$dir/$stored", 0640);
+  $dir = storage_dir() . '/uploads/' . $ref;
+  foreach ($files as $fl) { $stored = store_upload($fl, $dir);
     $pdo->prepare('INSERT INTO quote_files(quote_id,original_name,stored_name,mime,size) VALUES(?,?,?,?,?)')->execute([$qid, $fl['name'], $stored, $fl['mime'], $fl['size']]); }
   $pdo->commit();
 } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); error_log('quote failed: ' . $e->getMessage()); json_out(['ok' => false, 'error' => 'Votre demande n’a pas pu être enregistrée. Réessayez ou appelez l’atelier.'], 500); }

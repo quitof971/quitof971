@@ -58,5 +58,7 @@
    "Côte d'Azur"
   ],
   "commercialAreasNote": "Zones commerciales déclarées, pas des zones de livraison garanties."
- }
+ },
+ "vatRate": null,
+ "_vatDoc": "Taux de TVA (%) à renseigner pour afficher les prix HT. Les prix produits sont des prix TTC."
 }

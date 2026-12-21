@@ -13,6 +13,14 @@
 - Pas de marbre : aucune mention. Pierre de Castries = matière première principale (indiqué par le client).
 - Dimanche : horaire non renseigné.
 
+## Commande en ligne — avant toute ouverture (dans cet ordre)
+1. Choisir le prestataire de paiement (non imposé) et développer son adaptateur : session de paiement hébergée + traduction de ses notifications vers `api/payment-webhook.php` ; passer en `payment_mode=live` **seulement après** validation.
+2. Fournir : prix TTC, stocks, taux de TVA, montant minimum de livraison, tarifs par département, retrait atelier oui/non, délais, produits volumineux (case « transport à chiffrer »).
+3. Rédiger et faire valider CGV, conditions B2B, livraison, retours, rétractation (produits sur mesure), confidentialité.
+4. Tester l'envoi d'e-mails réels (confirmation de commande), prévoir la réinitialisation de mot de passe.
+5. Activer la boutique (Paramètres) : exige une confirmation explicite. Tant que `payment_mode` n'est ni `test` ni `live` dans `storage/config.local.php`, aucune commande n'est possible même boutique « activée ».
+- À arbitrer : tarifs professionnels / remises (structure à concevoir avec le client), variantes produits, poids/volume/distance pour la livraison.
+
 ## Administration — à faire côté hébergement / client
 - Hostinger : relever `upload_max_filesize` / `post_max_size` (vidéos), vérifier l'extension GD (WebP/AVIF) et les droits d'écriture de `public/data/`, `public/media/`, `storage/`.
 - Vidéos : préparer en MP4 H.264 + une affiche (image extraite) avant envoi ; photos couleur-critiques : traiter avec `scripts/optimize-media.py`.
