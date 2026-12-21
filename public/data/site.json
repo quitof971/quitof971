@@ -1,1 +1,41 @@
-{"name":"Atelier Farrusseng","quoteEmail":"","quoteEndpoint":"","phone":"","address":""}
+{
+ "name": "Atelier Farrusseng",
+ "slogan": "Nos pierres, votre projet.",
+ "usp": "Taille de pierre sur mesure et fabrication à la demande.",
+ "quoteEmail": "atelierfarrusseng@outlook.fr",
+ "quoteEndpoint": "",
+ "phone": "04 67 86 20 35",
+ "mobiles": [
+  "06 12 26 26 06",
+  "06 61 07 03 38"
+ ],
+ "address": {
+  "street": "761 Route de Sommières — RD 610",
+  "postcode": "34160",
+  "city": "Saint-Geniès-des-Mourgues",
+  "country": "France"
+ },
+ "hours": [
+  {
+   "days": "Du lundi au vendredi",
+   "time": "7 h 30 – 18 h 00"
+  },
+  {
+   "days": "Samedi",
+   "time": "9 h 00 – 14 h 00"
+  },
+  {
+   "days": "Dimanche",
+   "time": "Information non renseignée"
+  }
+ ],
+ "legal": {
+  "_status": "À VÉRIFIER avant publication",
+  "company": "SARL Couleur du Patrimoine",
+  "id": "893 817 296",
+  "vat": "FR02893817296",
+  "capital": "5 000 €",
+  "publicationDirector": "Samuel Camurati",
+  "phone": "06 61 04 06 64"
+ }
+}

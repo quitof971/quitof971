@@ -1,6 +1,19 @@
 # TODO — Atelier Farrusseng
 
-## Bloquant : catalogue existant inaccessible
+## À valider par le client — incohérences et vérifications
+- **Colle AZ 59** : le titre indique « AZ 59 » (emballage visible : « AZ 59 Flex ») mais le paragraphe Composition du site actuel mentionne « **AP 71 TECH** ». Les deux références n'ont PAS été fusionnées et la composition n'a PAS été reprise sur la fiche AZ 59. À trancher par le client.
+- Mortier de réparation : texte de la capture tronqué (suite non lisible) ; usages techniques à vérifier avec la documentation du fabricant.
+- Conditionnements : NHL 3.5 ≈ 25 kg et mortier ≈ 25 kg, colle ≈ 25 kg ; CL90 ≈ 23 kg vient du brief (non visible sur la capture) — à confirmer.
+- Mentions du fabricant (Fassa Bortolo, d'après les emballages visibles sur les captures) : à confirmer avant affichage, la fiche n'en tire aucune caractéristique technique.
+- Mentions légales (`/mentions-legales/`) : données reprises du brief, **à vérifier** ; hébergeur, médiation, données personnelles, CGV à rédiger (Hostinger, e-commerce). Pas de page de CGV ni de politique de confidentialité à ce stade.
+- Aucune photo produit : les captures (emballages) n'ont pas été utilisées comme images (consigne) ; fournir les photos originales ou fiches fabricant autorisées. Les fiches affichent « Photo à venir ».
+- Ouvrages en pierre (piliers, escaliers, encadrements de portes, arcs, voûtes, fontaines, tranches) : présentés comme fabrication sur demande, sans prix ni stock. Captures de la page « Ouvrages en pierre » encore attendues pour compléter ces fiches.
+- Matériaux de récupération : aucune fiche fournie ; catégorie vide en attente.
+- Logo : repris de la capture fournie (fond blanc rogné). Fournir le fichier vectoriel/haute définition si disponible. Les couleurs/typographies suivent les captures (noir/blanc, titres serif type Playfair Display) mais les polices web ne sont pas encore embarquées.
+- Pas de marbre : aucune mention. Pierre de Castries = matière première principale (indiqué par le client).
+- Dimanche : horaire non renseigné.
+
+## Catalogue existant : accès direct toujours bloqué
 - `https://www.atelierfarrusseng.fr/` et `/nos-produits/` répondent **HTTP 403** (protection anti-robots Cloudflare) depuis l'environnement de développement, y compris via l'agent de lecture web. Aucun contournement n'a été tenté.
 - **Aucun produit n'a donc été récupéré** : `public/data/products.json` contient la structure (8 catégories, schéma) mais `products: []`. Aucun produit, nom, référence, prix, dimension ou type de pierre n'a été inventé.
 - Pages concernées à reprendre : `/nos-produits/`, pages services, photos produits autorisées.
@@ -16,8 +29,8 @@
 - Vidéos : sons non vérifiés ; pas de lecture automatique. Sous-titres/transcription à prévoir (accessibilité).
 
 ## À fournir par le client
-- Adresse e-mail ou endpoint de réception des devis (`public/data/site.json`, sinon le formulaire affiche « non configuré »).
-- Coordonnées, mentions légales, textes commerciaux définitifs, produits phares, prix, stocks, délais.
+- Endpoint serveur pour les devis (l'e-mail `atelierfarrusseng@outlook.fr` est configuré : le formulaire ouvre pour l'instant le client mail, sans envoi serveur).
+- Textes commerciaux définitifs, avis clients, délais, conditions commerciales, produits phares, prix, stocks, délais.
 - Protéger `/admin/` (authentification côté hébergement) avant mise en ligne ; l'admin actuel est hors ligne (export JSON).
 
 ## Technique

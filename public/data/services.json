@@ -1,0 +1,53 @@
+{
+ "_doc": "Contenus éditables : services, ouvrages en pierre (réalisables sur demande, PAS des produits en stock) et activités.",
+ "activities": [
+  {
+   "title": "Taille et vente de pierre naturelle",
+   "text": "La pierre de Castries est la matière première principale de l'atelier ; d'autres pierres naturelles sont également travaillées.",
+   "link": "nos-produits/#ouvrages"
+  },
+  {
+   "title": "Chaux naturelle et matériaux complémentaires",
+   "text": "Chaux, mortiers de réparation et colles pour revêtements.",
+   "link": "nos-produits/#chaux-mortiers"
+  },
+  {
+   "title": "Matériaux de récupération",
+   "text": "Matériaux de récupération : contactez l'atelier pour les disponibilités.",
+   "link": "nos-produits/#recuperation"
+  }
+ ],
+ "services": {
+  "existing": [
+   "Débit de pierre",
+   "Taille de pierre",
+   "Façonnage de pierre",
+   "Tranches de pierre",
+   "Piliers",
+   "Escaliers",
+   "Encadrements de portes",
+   "Arcs",
+   "Voûtes",
+   "Fontaines"
+  ],
+  "added": [
+   "Sculptures",
+   "Statues",
+   "Poutres en pierre",
+   "Éléments architecturaux",
+   "Découpe personnalisée",
+   "Fabrication sur demande",
+   "Étude de projets spécifiques"
+  ]
+ },
+ "ouvrages": [
+  "Piliers",
+  "Escaliers",
+  "Encadrements de portes",
+  "Arcs",
+  "Voûtes",
+  "Fontaines",
+  "Tranches de pierre"
+ ],
+ "notice": "Pas de marbre. Les ouvrages sont fabriqués sur demande, sans stock ni prix affiché."
+}
