@@ -66,38 +66,42 @@
         "height": 1280
     },
     "produit-chaux-nhl-35": {
-        "width": 800,
-        "height": 800,
+        "width": 1000,
+        "height": 1000,
         "widths": [
             480,
-            800
+            800,
+            1000
         ],
         "avif": false
     },
     "produit-chaux-cl90": {
-        "width": 800,
-        "height": 800,
+        "width": 1000,
+        "height": 1000,
         "widths": [
             480,
-            800
+            800,
+            1000
         ],
         "avif": false
     },
     "produit-mortier-nhl-712": {
-        "width": 800,
-        "height": 800,
+        "width": 1000,
+        "height": 1000,
         "widths": [
             480,
-            800
+            800,
+            1000
         ],
         "avif": false
     },
     "produit-colle-az59": {
-        "width": 800,
-        "height": 800,
+        "width": 1000,
+        "height": 1000,
         "widths": [
             480,
-            800
+            800,
+            1000
         ],
         "avif": false
     }

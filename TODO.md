@@ -39,7 +39,7 @@
 ## Refonte visuelle (v2) — à valider / fournir
 - [x] Direction artistique des accueils validée par le client ; refonte des pages intérieures faite (à relire page par page).
 - [ ] Si le site original comporte d'autres couleurs d'accent (boutons, bandeaux), fournir des captures de l'accueil, de l'en-tête et du pied de page : la palette sera ajustée en une seule modification des variables `--c-*`.
-- [x] Visuels des 4 produits intégrés (captures fournies, recadrées sur l'emballage, agrandies à 800 px : **qualité limitée — fournir les photos d'origine en haute définition**).
+- [x] Visuels des 4 produits intégrés (images 1000 px fournies par le client).
 - [ ] Photos de catégories de produits (aucune photo de chaux, mortiers, colles, sols, piscines… fournie : tuiles typographiques en attendant) ; photos de produits.
 - [ ] Textes de « Notoriété » et avis clients (non inventés : libellé seul, avis masqués tant que vides) ; produits phares à marquer dans l'admin.
 - [ ] Nombre de photos de réalisations B2C limité (2 visibles sur l'accueil) : fournir d'autres visuels.
