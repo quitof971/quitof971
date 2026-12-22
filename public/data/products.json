@@ -1,278 +1,290 @@
 {
- "_doc": "Base produits UNIQUE B2B/B2C. 3 familles historiques à conserver : ouvrages-pierre, chaux-mortiers, colles. Source des 4 premières fiches : brief client + captures du site actuel (accès direct bloqué par Cloudflare). Prix/stock absents => « Demander un devis ». Ne rien inventer.",
- "categories": [
-  {
-   "id": "decoration",
-   "name": "Décoration",
-   "family": "ouvrages-pierre",
-   "sub": []
-  },
-  {
-   "id": "sols",
-   "name": "Revêtements de sol",
-   "family": "ouvrages-pierre",
-   "sub": []
-  },
-  {
-   "id": "piscines",
-   "name": "Piscines",
-   "family": "ouvrages-pierre",
-   "sub": []
-  },
-  {
-   "id": "murs",
-   "name": "Revêtements muraux",
-   "family": "ouvrages-pierre",
-   "sub": []
-  },
-  {
-   "id": "salles-de-bain",
-   "name": "Salles de bain",
-   "family": "ouvrages-pierre",
-   "sub": []
-  },
-  {
-   "id": "cuisines",
-   "name": "Cuisines",
-   "family": "ouvrages-pierre",
-   "sub": []
-  },
-  {
-   "id": "architecture",
-   "name": "Éléments architecturaux",
-   "family": "ouvrages-pierre",
-   "sub": []
-  },
-  {
-   "id": "recuperation",
-   "name": "Matériaux de récupération",
-   "family": null,
-   "sub": []
-  },
-  {
-   "id": "chaux-mortiers",
-   "name": "Chaux et mortiers",
-   "family": "chaux-mortiers",
-   "sub": []
-  },
-  {
-   "id": "colles",
-   "name": "Colles et produits complémentaires",
-   "family": "colles",
-   "sub": []
-  },
-  {
-   "id": "autres",
-   "name": "Autres produits et matériaux existants",
-   "family": null,
-   "sub": []
-  }
- ],
- "schema": {
-  "id": "slug",
-  "reference": "référence existante",
-  "name": "nom existant",
-  "category": "id catégorie",
-  "subcategory": "optionnel",
-  "description": "texte repris",
-  "stone": "type de pierre (si renseigné)",
-  "dimensions": "si renseigné",
-  "finishes": [
-   "si renseignées"
-  ],
-  "images": [
-   "fichiers autorisés"
-  ],
-  "price": null,
-  "stock": null,
-  "leadTime": null,
-  "featured": false,
-  "legacy": true,
-  "sourceUrl": "URL de la fiche d'origine"
- },
- "products": [
-  {
-   "id": "chaux-hydraulique-naturelle-nhl-3-5",
-   "reference": null,
-   "name": "Chaux hydraulique Naturelle NHL 3.5",
-   "family": "chaux-mortiers",
-   "category": "chaux-mortiers",
-   "description": "Chaux naturelle destinée aux travaux de rénovation et de restauration des maçonneries anciennes, compatible avec différentes pierres, dont les calcaires tendres.",
-   "applications": [
-    "Enduits intérieurs et extérieurs",
-    "Enduits à pierres apparentes",
-    "Rejointoiement",
-    "Scellements de toiture",
-    "Pose et scellement de dallages"
-   ],
-   "standard": "NF EN 459-1",
-   "packaging": "Environ 25 kg, emballage protégé contre l'humidité",
-   "manufacturerMention": "Emballage visible sur la capture : Fassa Bortolo, gamme Ex Novo (à confirmer)",
-   "stone": null,
-   "dimensions": null,
-   "finishes": [],
-   "images": [],
-   "price": null,
-   "stock": null,
-   "leadTime": null,
-   "featured": false,
-   "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)",
-   "status": "published",
-   "sellOnline": false
-  },
-  {
-   "id": "chaux-aerienne-cl90",
-   "reference": "CL90",
-   "name": "Chaux Aérienne CL90",
-   "family": "chaux-mortiers",
-   "category": "chaux-mortiers",
-   "description": "Chaux aérienne naturelle de grande pureté, destinée notamment aux enduits traditionnels et aux badigeons.",
-   "applications": [
-    "Enduits à la chaux aérienne",
-    "Badigeons",
-    "Travaux de rénovation adaptés à ce matériau"
-   ],
-   "standard": "NF EN 459-1",
-   "technicalRef": "DTU 26.1",
-   "packaging": "Environ 23 kg, emballage protégé contre l'humidité",
-   "manufacturerMention": "Emballage visible : Fassa Bortolo, « Calce idrata » (à confirmer)",
-   "stone": null,
-   "dimensions": null,
-   "finishes": [],
-   "images": [],
-   "price": null,
-   "stock": null,
-   "leadTime": null,
-   "featured": false,
-   "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers) ; poids 23 kg issu du brief client, non visible sur la capture (à confirmer)",
-   "status": "published",
-   "sellOnline": false
-  },
-  {
-   "id": "mortier-de-reparation-pierre",
-   "reference": null,
-   "name": "Mortier de réparation pierre",
-   "family": "chaux-mortiers",
-   "category": "chaux-mortiers",
-   "description": "Mortier fibré à base de chaux hydraulique naturelle NHL 3.5, destiné aux interventions intérieures et extérieures.",
-   "applications": [
-    "Réparation des maçonneries",
-    "Rejointoiement",
-    "Régularisation des supports",
-    "Rénovation d'ouvrages anciens",
-    "Certaines interventions de renforcement avec armatures adaptées"
-   ],
-   "packaging": "Environ 25 kg",
-   "manufacturerMention": "Emballage visible : Fassa Bortolo, « Malta strutturale NHL 712 » (à confirmer)",
-   "verificationNote": "Usages techniques à vérifier avec la documentation du fabricant avant publication.",
-   "stone": null,
-   "dimensions": null,
-   "finishes": [],
-   "images": [],
-   "price": null,
-   "stock": null,
-   "leadTime": null,
-   "featured": false,
-   "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)",
-   "status": "published",
-   "sellOnline": false
-  },
-  {
-   "id": "colle-az-59",
-   "reference": "AZ 59",
-   "name": "Colle AZ 59",
-   "family": "colles",
-   "category": "colles",
-   "description": "Mortier-colle blanc monocomposant, de bonne élasticité, pour revêtements de sol et muraux, en intérieur et extérieur.",
-   "applications": [
-    "Revêtements de sol et muraux intérieurs et extérieurs"
-   ],
-   "features": [
-    "Bonne maniabilité",
-    "Pour petits et moyens formats",
-    "Temps ouvert allongé",
-    "Résistant au glissement vertical"
-   ],
-   "packaging": "Environ 25 kg, sacs spéciaux avec protection contre l'humidité",
-   "manufacturerMention": "Emballage visible : Fassa Bortolo « AZ 59 Flex » (à confirmer)",
-   "verificationNote": "Le site actuel indique « AP 71 TECH » dans le paragraphe Composition. Composition NON reprise : à valider par le client (voir TODO.md).",
-   "stone": null,
-   "dimensions": null,
-   "finishes": [],
-   "images": [],
-   "price": null,
-   "stock": null,
-   "leadTime": null,
-   "featured": false,
-   "legacy": true,
-   "sourceNote": "Brief client + capture d'écran du site actuel (page Colles)",
-   "status": "published",
-   "sellOnline": false
-  }
- ],
- "families": [
-  {
-   "id": "ouvrages-pierre",
-   "name": "Ouvrages en pierre"
-  },
-  {
-   "id": "chaux-mortiers",
-   "name": "Chaux et mortiers de réparation"
-  },
-  {
-   "id": "colles",
-   "name": "Colles pour intérieur et extérieur"
-  }
- ],
- "subcategoriesNote": "Sous-catégories configurables via l'administration. Propositions du cahier des charges non validées (pas de confirmation de disponibilité) : non affichées tant que validated=false.",
- "proposedSubcategories": {
-  "decoration": [
-   "Statues",
-   "Sculptures",
-   "Fontaines",
-   "Éléments décoratifs"
-  ],
-  "sols": [
-   "Dallages",
-   "Pavés",
-   "Marches",
-   "Plinthes",
-   "Sols intérieurs et extérieurs"
-  ],
-  "piscines": [
-   "Margelles",
-   "Plages de piscine",
-   "Dallages",
-   "Éléments personnalisés"
-  ],
-  "murs": [
-   "Parements",
-   "Revêtements de façade",
-   "Éléments architecturaux"
-  ],
-  "salles-de-bain": [
-   "Vasques",
-   "Revêtements",
-   "Éléments personnalisés"
-  ],
-  "cuisines": [
-   "Plans de travail",
-   "Crédences",
-   "Éléments sur mesure"
-  ],
-  "architecture": [
-   "Piliers",
-   "Colonnes",
-   "Escaliers",
-   "Poutres en pierre",
-   "Encadrements de portes",
-   "Arcs",
-   "Voûtes",
-   "Corniches",
-   "Moulures"
-  ]
- }
+    "_doc": "Base produits UNIQUE B2B/B2C. 3 familles historiques à conserver : ouvrages-pierre, chaux-mortiers, colles. Source des 4 premières fiches : brief client + captures du site actuel (accès direct bloqué par Cloudflare). Prix/stock absents => « Demander un devis ». Ne rien inventer.",
+    "categories": [
+        {
+            "id": "decoration",
+            "name": "Décoration",
+            "family": "ouvrages-pierre",
+            "sub": []
+        },
+        {
+            "id": "sols",
+            "name": "Revêtements de sol",
+            "family": "ouvrages-pierre",
+            "sub": []
+        },
+        {
+            "id": "piscines",
+            "name": "Piscines",
+            "family": "ouvrages-pierre",
+            "sub": []
+        },
+        {
+            "id": "murs",
+            "name": "Revêtements muraux",
+            "family": "ouvrages-pierre",
+            "sub": []
+        },
+        {
+            "id": "salles-de-bain",
+            "name": "Salles de bain",
+            "family": "ouvrages-pierre",
+            "sub": []
+        },
+        {
+            "id": "cuisines",
+            "name": "Cuisines",
+            "family": "ouvrages-pierre",
+            "sub": []
+        },
+        {
+            "id": "architecture",
+            "name": "Éléments architecturaux",
+            "family": "ouvrages-pierre",
+            "sub": []
+        },
+        {
+            "id": "recuperation",
+            "name": "Matériaux de récupération",
+            "family": null,
+            "sub": []
+        },
+        {
+            "id": "chaux-mortiers",
+            "name": "Chaux et mortiers",
+            "family": "chaux-mortiers",
+            "sub": []
+        },
+        {
+            "id": "colles",
+            "name": "Colles et produits complémentaires",
+            "family": "colles",
+            "sub": []
+        },
+        {
+            "id": "autres",
+            "name": "Autres produits et matériaux existants",
+            "family": null,
+            "sub": []
+        }
+    ],
+    "schema": {
+        "id": "slug",
+        "reference": "référence existante",
+        "name": "nom existant",
+        "category": "id catégorie",
+        "subcategory": "optionnel",
+        "description": "texte repris",
+        "stone": "type de pierre (si renseigné)",
+        "dimensions": "si renseigné",
+        "finishes": [
+            "si renseignées"
+        ],
+        "images": [
+            "fichiers autorisés"
+        ],
+        "price": null,
+        "stock": null,
+        "leadTime": null,
+        "featured": false,
+        "legacy": true,
+        "sourceUrl": "URL de la fiche d'origine"
+    },
+    "products": [
+        {
+            "id": "chaux-hydraulique-naturelle-nhl-3-5",
+            "reference": null,
+            "name": "Chaux hydraulique Naturelle NHL 3.5",
+            "family": "chaux-mortiers",
+            "category": "chaux-mortiers",
+            "description": "Chaux naturelle destinée aux travaux de rénovation et de restauration des maçonneries anciennes, compatible avec différentes pierres, dont les calcaires tendres.",
+            "applications": [
+                "Enduits intérieurs et extérieurs",
+                "Enduits à pierres apparentes",
+                "Rejointoiement",
+                "Scellements de toiture",
+                "Pose et scellement de dallages"
+            ],
+            "standard": "NF EN 459-1",
+            "packaging": "Environ 25 kg, emballage protégé contre l'humidité",
+            "manufacturerMention": "Emballage visible sur la capture : Fassa Bortolo, gamme Ex Novo (à confirmer)",
+            "stone": null,
+            "dimensions": null,
+            "finishes": [],
+            "images": [
+                "produit-chaux-nhl-35"
+            ],
+            "price": null,
+            "stock": null,
+            "leadTime": null,
+            "featured": false,
+            "legacy": true,
+            "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)",
+            "status": "published",
+            "sellOnline": false,
+            "imageAlt": "Sac de chaux hydraulique naturelle NHL 3.5, emballage Fassa Bortolo gamme Ex Novo."
+        },
+        {
+            "id": "chaux-aerienne-cl90",
+            "reference": "CL90",
+            "name": "Chaux Aérienne CL90",
+            "family": "chaux-mortiers",
+            "category": "chaux-mortiers",
+            "description": "Chaux aérienne naturelle de grande pureté, destinée notamment aux enduits traditionnels et aux badigeons.",
+            "applications": [
+                "Enduits à la chaux aérienne",
+                "Badigeons",
+                "Travaux de rénovation adaptés à ce matériau"
+            ],
+            "standard": "NF EN 459-1",
+            "technicalRef": "DTU 26.1",
+            "packaging": "Environ 23 kg, emballage protégé contre l'humidité",
+            "manufacturerMention": "Emballage visible : Fassa Bortolo, « Calce idrata » (à confirmer)",
+            "stone": null,
+            "dimensions": null,
+            "finishes": [],
+            "images": [
+                "produit-chaux-cl90"
+            ],
+            "price": null,
+            "stock": null,
+            "leadTime": null,
+            "featured": false,
+            "legacy": true,
+            "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers) ; poids 23 kg issu du brief client, non visible sur la capture (à confirmer)",
+            "status": "published",
+            "sellOnline": false,
+            "imageAlt": "Sac de chaux aérienne CL90, emballage Fassa Bortolo « Calce Idrata »."
+        },
+        {
+            "id": "mortier-de-reparation-pierre",
+            "reference": null,
+            "name": "Mortier de réparation pierre",
+            "family": "chaux-mortiers",
+            "category": "chaux-mortiers",
+            "description": "Mortier fibré à base de chaux hydraulique naturelle NHL 3.5, destiné aux interventions intérieures et extérieures.",
+            "applications": [
+                "Réparation des maçonneries",
+                "Rejointoiement",
+                "Régularisation des supports",
+                "Rénovation d'ouvrages anciens",
+                "Certaines interventions de renforcement avec armatures adaptées"
+            ],
+            "packaging": "Environ 25 kg",
+            "manufacturerMention": "Emballage visible : Fassa Bortolo, « Malta strutturale NHL 712 » (à confirmer)",
+            "verificationNote": "Usages techniques à vérifier avec la documentation du fabricant avant publication.",
+            "stone": null,
+            "dimensions": null,
+            "finishes": [],
+            "images": [
+                "produit-mortier-nhl-712"
+            ],
+            "price": null,
+            "stock": null,
+            "leadTime": null,
+            "featured": false,
+            "legacy": true,
+            "sourceNote": "Brief client + capture d'écran du site actuel (page Chaux et mortiers)",
+            "status": "published",
+            "sellOnline": false,
+            "imageAlt": "Sac de mortier de réparation pierre à base de chaux hydraulique naturelle, emballage Fassa Bortolo « Malta strutturale NHL 712 »."
+        },
+        {
+            "id": "colle-az-59",
+            "reference": "AZ 59",
+            "name": "Colle AZ 59",
+            "family": "colles",
+            "category": "colles",
+            "description": "Mortier-colle blanc monocomposant, de bonne élasticité, pour revêtements de sol et muraux, en intérieur et extérieur.",
+            "applications": [
+                "Revêtements de sol et muraux intérieurs et extérieurs"
+            ],
+            "features": [
+                "Bonne maniabilité",
+                "Pour petits et moyens formats",
+                "Temps ouvert allongé",
+                "Résistant au glissement vertical"
+            ],
+            "packaging": "Environ 25 kg, sacs spéciaux avec protection contre l'humidité",
+            "manufacturerMention": "Emballage visible : Fassa Bortolo « AZ 59 Flex » (à confirmer)",
+            "verificationNote": "Le site actuel indique « AP 71 TECH » dans le paragraphe Composition. Composition NON reprise : à valider par le client (voir TODO.md).",
+            "stone": null,
+            "dimensions": null,
+            "finishes": [],
+            "images": [
+                "produit-colle-az59"
+            ],
+            "price": null,
+            "stock": null,
+            "leadTime": null,
+            "featured": false,
+            "legacy": true,
+            "sourceNote": "Brief client + capture d'écran du site actuel (page Colles)",
+            "status": "published",
+            "sellOnline": false,
+            "imageAlt": "Sac de mortier-colle AZ 59 Flex blanc, emballage Fassa Bortolo."
+        }
+    ],
+    "families": [
+        {
+            "id": "ouvrages-pierre",
+            "name": "Ouvrages en pierre"
+        },
+        {
+            "id": "chaux-mortiers",
+            "name": "Chaux et mortiers de réparation"
+        },
+        {
+            "id": "colles",
+            "name": "Colles pour intérieur et extérieur"
+        }
+    ],
+    "subcategoriesNote": "Sous-catégories configurables via l'administration. Propositions du cahier des charges non validées (pas de confirmation de disponibilité) : non affichées tant que validated=false.",
+    "proposedSubcategories": {
+        "decoration": [
+            "Statues",
+            "Sculptures",
+            "Fontaines",
+            "Éléments décoratifs"
+        ],
+        "sols": [
+            "Dallages",
+            "Pavés",
+            "Marches",
+            "Plinthes",
+            "Sols intérieurs et extérieurs"
+        ],
+        "piscines": [
+            "Margelles",
+            "Plages de piscine",
+            "Dallages",
+            "Éléments personnalisés"
+        ],
+        "murs": [
+            "Parements",
+            "Revêtements de façade",
+            "Éléments architecturaux"
+        ],
+        "salles-de-bain": [
+            "Vasques",
+            "Revêtements",
+            "Éléments personnalisés"
+        ],
+        "cuisines": [
+            "Plans de travail",
+            "Crédences",
+            "Éléments sur mesure"
+        ],
+        "architecture": [
+            "Piliers",
+            "Colonnes",
+            "Escaliers",
+            "Poutres en pierre",
+            "Encadrements de portes",
+            "Arcs",
+            "Voûtes",
+            "Corniches",
+            "Moulures"
+        ]
+    }
 }

@@ -285,3 +285,6 @@ main:not(.home)>section,main:not(.home)>.offers,main:not(.home)>.paths{margin-to
 .quote input:focus,.quote textarea:focus,.quote select:focus{border-color:var(--c-black);outline:2px solid var(--c-sand);outline-offset:0}
 .pimg,.noimg{background:var(--c-sand-soft)}.prod-page img{background:var(--c-sand-soft)}[data-buy]{background:var(--c-sand-soft);border-left:5px solid var(--c-black)}
 .card img{background:var(--c-sand-soft)}
+/* visuels produits : fond blanc des visuels fournis fondu dans le fond sable clair */
+.pimg,.prod-page img{mix-blend-mode:multiply;object-fit:contain}.prod .pimg{aspect-ratio:1/1;padding:6px}
+.prod .pimg{mix-blend-mode:normal;background:var(--c-white);padding:0;border:1px solid var(--c-line)}.prod-page img{background:transparent}
