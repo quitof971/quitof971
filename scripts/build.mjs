@@ -48,6 +48,9 @@ function chrome(aud, rel) { // en-tête + pied de page, partagés avec produit.p
 }
 function layout(aud, rel, { title, desc, body, noindex, canonicalAud, schema }) {
   const { header, footer } = chrome(aud, rel);
+  // Bandeau de titre (pages intérieures) : le <h1> et le chapeau initial sortent du <main> pour former un bandeau sable pleine largeur.
+  let pageHead = '', bodyRest = body; const hm = rel === '' ? null : body.match(/^\s*(<h1[^>]*>[\s\S]*?<\/h1>)\s*(<p class="lead">[\s\S]*?<\/p>)?/);
+  if (hm) { pageHead = `<div class="page-head"><div class="page-head-in">${hm[1].replace(/ \?/g, "&nbsp;?")}${hm[2] || ''}</div></div>`; bodyRest = body.slice(hm[0].length); }
   const canon = `${BASE_URL}/${T[canonicalAud || aud].dir}/${rel}`;
   const crumbs = rel ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Accueil', item: `${BASE_URL}/${T[aud].dir}/` }, { '@type': 'ListItem', position: 2, name: title, item: `${BASE_URL}/${T[aud].dir}/${rel}` }] } : null;
   return `<!doctype html><html lang="fr" data-aud="${aud}" data-rel="${rel}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -55,7 +58,7 @@ function layout(aud, rel, { title, desc, body, noindex, canonicalAud, schema }) 
 <link rel="canonical" href="${canon}"><meta property="og:title" content="${title} — Atelier Farrusseng"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Atelier Farrusseng"><meta property="og:url" content="${canon}"><meta property="og:image" content="${BASE_URL}/media/photos/pilier-pierre-mouluree-1200.webp"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/logo.png"><link rel="stylesheet" href="/assets/style.css">${schema ? ld(schema) : ''}${crumbs && !noindex ? ld(crumbs) : ''}</head><body>
 ${header}
-<main id="main"${rel === '' ? ' class="home"' : ''}>${body}</main>
+${pageHead}<main id="main"${rel === '' ? ' class="home"' : ''}>${bodyRest}</main>
 ${footer}</body></html>`;
 }
 

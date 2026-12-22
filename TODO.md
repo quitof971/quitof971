@@ -37,7 +37,7 @@
 - [ ] TVA : taux à confirmer pour l'export comptable (colonne « non configuré » tant que vide).
 
 ## Refonte visuelle (v2) — à valider / fournir
-- [ ] Valider la direction artistique des deux accueils (palette sable `#DEBD8F` + noir + blanc, Playfair Display) avant la refonte des autres pages.
+- [x] Direction artistique des accueils validée par le client ; refonte des pages intérieures faite (à relire page par page).
 - [ ] Si le site original comporte d'autres couleurs d'accent (boutons, bandeaux), fournir des captures de l'accueil, de l'en-tête et du pied de page : la palette sera ajustée en une seule modification des variables `--c-*`.
 - [ ] Photos de catégories de produits (aucune photo de chaux, mortiers, colles, sols, piscines… fournie : tuiles typographiques en attendant) ; photos de produits.
 - [ ] Textes de « Notoriété » et avis clients (non inventés : libellé seul, avis masqués tant que vides) ; produits phares à marquer dans l'admin.
