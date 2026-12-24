@@ -1,0 +1,179 @@
+{
+    "_doc": "Galerie administrable : ajouter un objet dans items (via /admin/) sans toucher au code. type: photo|video. file = nom de base dans /media/photos (photo) ou /media/videos (video). audiences: b2b, b2c. featured: slots d'affichage.",
+    "categories": [
+        "Éléments architecturaux",
+        "Façades et revêtements muraux",
+        "Atelier et savoir-faire"
+    ],
+    "items": [
+        {
+            "id": "pilier-pierre-mouluree",
+            "type": "photo",
+            "file": "pilier-pierre-mouluree",
+            "title": "Moulures d'un pilier en pierre naturelle",
+            "category": "Éléments architecturaux",
+            "audiences": [
+                "b2b",
+                "b2c"
+            ],
+            "alt": "Détail des moulures d'un pilier en pierre naturelle.",
+            "featured": [
+                "home-b2c",
+                "sur-mesure-photo"
+            ],
+            "published": true
+        },
+        {
+            "id": "piliers-pierre-interieur",
+            "type": "photo",
+            "file": "piliers-pierre-interieur",
+            "title": "Piliers en pierre",
+            "category": "Éléments architecturaux",
+            "audiences": [
+                "b2b"
+            ],
+            "alt": "Piliers en pierre dans un bâtiment en cours d'aménagement.",
+            "featured": [],
+            "published": true
+        },
+        {
+            "id": "facade-pierre-batiment",
+            "type": "photo",
+            "file": "facade-pierre-batiment",
+            "title": "Façade en pierre",
+            "category": "Façades et revêtements muraux",
+            "audiences": [
+                "b2b"
+            ],
+            "alt": "Façade de bâtiment avec revêtement en pierre.",
+            "featured": [
+                "home-b2b-cat"
+            ],
+            "published": true
+        },
+        {
+            "id": "atelier-sphere-facettee",
+            "type": "photo",
+            "file": "atelier-sphere-facettee",
+            "title": "Taille d'une forme à facettes",
+            "category": "Atelier et savoir-faire",
+            "audiences": [
+                "b2b",
+                "b2c"
+            ],
+            "alt": "Tailleuse de pierre contrôlant à l'équerre une forme à facettes sur l'établi.",
+            "featured": [
+                "qui"
+            ],
+            "published": true
+        },
+        {
+            "id": "atelier-taille-moulure-ciseau",
+            "type": "photo",
+            "file": "atelier-taille-moulure-ciseau",
+            "title": "Taille d'une moulure au ciseau",
+            "category": "Atelier et savoir-faire",
+            "audiences": [
+                "b2b",
+                "b2c"
+            ],
+            "alt": "Tailleuse de pierre travaillant une moulure au maillet et au ciseau.",
+            "featured": [
+                "home-b2b-atelier"
+            ],
+            "published": true
+        },
+        {
+            "id": "profil-moulure-echantillon",
+            "type": "photo",
+            "file": "profil-moulure-echantillon",
+            "title": "Profil de moulure",
+            "category": "Éléments architecturaux",
+            "audiences": [
+                "b2b"
+            ],
+            "alt": "Échantillon blanc montrant un profil de moulure en pierre.",
+            "featured": [
+                "home-b2b"
+            ],
+            "published": true
+        },
+        {
+            "id": "atelier-taille-pierre-sur-mesure",
+            "type": "video",
+            "file": "atelier-taille-pierre-sur-mesure",
+            "title": "La pierre façonnée selon vos projets",
+            "category": "Atelier et savoir-faire",
+            "audiences": [
+                "b2b",
+                "b2c"
+            ],
+            "alt": "Tailleur de pierre sculptant une pièce cintrée moulurée dans l'atelier.",
+            "duration": 25,
+            "featured": [],
+            "published": true
+        },
+        {
+            "id": "savoir-faire-finition-pierre",
+            "type": "video",
+            "file": "savoir-faire-finition-pierre",
+            "title": "Le geste de finition",
+            "category": "Atelier et savoir-faire",
+            "audiences": [
+                "b2b",
+                "b2c"
+            ],
+            "alt": "Gros plan sur les mains d'un tailleur de pierre finissant les moulures d'une pièce cintrée.",
+            "duration": 18,
+            "featured": [
+                "savoir-faire",
+                "services"
+            ],
+            "published": true
+        },
+        {
+            "id": "produit-chaux-nhl-35",
+            "type": "photo",
+            "file": "produit-chaux-nhl-35",
+            "title": "Sac de chaux hydraulique naturelle NHL 3.5",
+            "category": "Produits",
+            "audiences": [],
+            "alt": "Sac de chaux hydraulique naturelle NHL 3.5, emballage Fassa Bortolo gamme Ex Novo.",
+            "featured": [],
+            "published": true
+        },
+        {
+            "id": "produit-chaux-cl90",
+            "type": "photo",
+            "file": "produit-chaux-cl90",
+            "title": "Sac de chaux aérienne CL90",
+            "category": "Produits",
+            "audiences": [],
+            "alt": "Sac de chaux aérienne CL90, emballage Fassa Bortolo « Calce Idrata ».",
+            "featured": [],
+            "published": true
+        },
+        {
+            "id": "produit-mortier-nhl-712",
+            "type": "photo",
+            "file": "produit-mortier-nhl-712",
+            "title": "Sac de mortier de réparation pierre",
+            "category": "Produits",
+            "audiences": [],
+            "alt": "Sac de mortier de réparation pierre à base de chaux hydraulique naturelle, emballage Fassa Bortolo « Malta strutturale NHL 712 ».",
+            "featured": [],
+            "published": true
+        },
+        {
+            "id": "produit-colle-az59",
+            "type": "photo",
+            "file": "produit-colle-az59",
+            "title": "Sac de colle AZ 59",
+            "category": "Produits",
+            "audiences": [],
+            "alt": "Sac de mortier-colle AZ 59 Flex blanc, emballage Fassa Bortolo.",
+            "featured": [],
+            "published": true
+        }
+    ]
+}

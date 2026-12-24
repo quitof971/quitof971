@@ -1,0 +1,67 @@
+{
+ "_doc": "Contenus éditables : services et activités.",
+ "activities": [
+  {
+   "title": "Taille et vente de pierre naturelle",
+   "text": "La pierre de Castries est la matière première principale de l'atelier ; d'autres pierres naturelles sont également travaillées.",
+   "link": "nos-services/"
+  },
+  {
+   "title": "Chaux naturelle et matériaux complémentaires",
+   "text": "Chaux, mortiers de réparation et colles pour revêtements.",
+   "link": "nos-produits/#chaux-mortiers"
+  },
+  {
+   "title": "Matériaux de récupération",
+   "text": "Matériaux de récupération : contactez l'atelier pour les disponibilités.",
+   "link": "nos-produits/#recuperation"
+  }
+ ],
+ "services": {
+  "list": [
+   "Débit de pierre",
+   "Taille de pierre",
+   "Façonnage",
+   "Découpe personnalisée",
+   "Transformation de pierre naturelle",
+   "Fabrication sur demande",
+   "Tranches de pierre",
+   "Statues",
+   "Sculptures",
+   "Piliers",
+   "Escaliers",
+   "Poutres en pierre",
+   "Encadrements",
+   "Arcs",
+   "Voûtes",
+   "Fontaines",
+   "Éléments architecturaux",
+   "Étude de projets spécifiques"
+  ]
+ },
+ "steps": [
+  "Compréhension du besoin",
+  "Étude de faisabilité",
+  "Sélection de la pierre",
+  "Définition des dimensions",
+  "Découpe",
+  "Taille",
+  "Transformation",
+  "Finitions",
+  "Préparation de la commande",
+  "Retrait ou livraison"
+ ],
+ "reasons": [
+  "Fabrication sur mesure",
+  "Fabrication à la demande",
+  "Atelier équipé",
+  "Savoir-faire artisanal",
+  "Diversité des pierres naturelles",
+  "Personnalisation",
+  "Accompagnement",
+  "Capacité d'adaptation",
+  "Expertise",
+  "Notoriété",
+  "Durabilité des ouvrages"
+ ]
+}
